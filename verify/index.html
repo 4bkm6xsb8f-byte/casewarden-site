@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Affiant file verifier</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check a file against the SHA-256 hash in an Affiant report. Files are hashed in your browser and never leave this computer.">
+<meta name="referrer" content="no-referrer">
+<!-- The page needs no network at all, and this policy has the browser enforce that: no requests, no forms, no outside code. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<style>
+  :root {
+    color-scheme: light dark;
+    --blue: #405CED;
+    --bg: #f4f5fb;
+    --card: #ffffff;
+    --line: #d9dcec;
+    --text: #14182b;
+    --muted: #535a76;
+    --accent: #3550e0;
+    --accent-text: #ffffff;
+    --soft: #eceffd;
+    --good: #17703a;
+    --good-bg: #e6f5ec;
+    --bad: #b3261e;
+    --bad-bg: #fdecea;
+    --warn: #7a5200;
+    --warn-bg: #fff4d9;
+    --info: #535a76;
+    --info-bg: #eef0f7;
+    --focus: #1a2675;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e111d;
+      --card: #181c2e;
+      --line: #2f3550;
+      --text: #e9ebf7;
+      --muted: #a7adc8;
+      --accent: #8ea0ff;
+      --accent-text: #0e111d;
+      --soft: #20264a;
+      --good: #6ad695;
+      --good-bg: #13301f;
+      --bad: #ff938a;
+      --bad-bg: #3a1816;
+      --warn: #f3c56b;
+      --warn-bg: #36290c;
+      --info: #a7adc8;
+      --info-bg: #222740;
+      --focus: #c3ccff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .band {
+    background: linear-gradient(165deg, #6C86FF 0%, #405CED 38%, #1A2675 100%);
+    color: #fff;
+  }
+  .band-inner, main, footer { max-width: 860px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+  .band-inner { display: flex; align-items: center; gap: 18px; padding-top: 34px; padding-bottom: 30px; }
+  .band svg { flex: none; width: 54px; height: 67px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); }
+  h1 { margin: 0; font-size: clamp(1.6rem, 4.5vw, 2.1rem); line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+  .band p { margin: 8px 0 0; font-size: 1.05rem; font-weight: 500; max-width: 46ch; }
+  main { padding-top: 22px; padding-bottom: 8px; }
+  .private {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;
+  }
+  .private svg { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--accent); }
+  .private strong { display: block; }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 20px; margin-bottom: 18px; }
+  h2 { margin: 0 0 4px; font-size: 1.15rem; line-height: 1.3; }
+  h2 .n {
+    display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; margin-right: .45em;
+    border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: .85em; font-variant-numeric: tabular-nums;
+  }
+  h3 { margin: 16px 0 4px; font-size: 1rem; }
+  p { margin: 6px 0; }
+  .hint { color: var(--muted); font-size: .92rem; }
+  .drop {
+    margin-top: 12px; border: 2px dashed var(--line); border-radius: 12px; padding: 22px 16px; text-align: center;
+    transition: border-color .15s, background-color .15s;
+  }
+  .drop.over { border-color: var(--accent); background: var(--soft); }
+  .drop p { margin: 0 0 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .drop .row { justify-content: center; }
+  button {
+    font: inherit; font-weight: 600; color: var(--accent); background: transparent;
+    border: 1.5px solid var(--accent); border-radius: 9px; padding: 8px 14px; cursor: pointer;
+  }
+  button.primary { background: var(--accent); color: var(--accent-text); }
+  button.small { padding: 3px 9px; font-size: .85rem; border-width: 1px; }
+  button:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+  label.field { display: block; font-weight: 600; margin: 14px 0 6px; }
+  textarea {
+    display: block; width: 100%; min-height: 108px; resize: vertical; padding: 10px 12px;
+    font: .9rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 9px;
+  }
+  .loaded { margin: 10px 0 0; padding: 0; list-style: none; }
+  .loaded li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; background: var(--soft); border-radius: 9px; margin-top: 6px; }
+  .loaded li span { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+  #summary { font-weight: 600; margin: 10px 0 0; min-height: 1.5em; }
+  #results { list-style: none; margin: 12px 0 0; padding: 0; }
+  #results li { border: 1px solid var(--line); border-left-width: 6px; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
+  #results li.match { border-left-color: var(--good); }
+  #results li.nomatch, #results li.error { border-left-color: var(--bad); }
+  #results li.unlisted { border-left-color: var(--warn); }
+  #results li.hashed, #results li.working { border-left-color: var(--info); }
+  .top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px;
+    font-weight: 700; font-size: .92rem; white-space: nowrap;
+  }
+  .badge svg { width: 16px; height: 16px; flex: none; }
+  .match .badge { color: var(--good); background: var(--good-bg); }
+  .nomatch .badge, .error .badge { color: var(--bad); background: var(--bad-bg); }
+  .unlisted .badge { color: var(--warn); background: var(--warn-bg); }
+  .hashed .badge, .working .badge { color: var(--info); background: var(--info-bg); }
+  .fname { font-weight: 600; overflow-wrap: anywhere; flex: 1 1 200px; min-width: 0; }
+  .fsize { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+  .detail { margin: 8px 0 0; font-size: .95rem; }
+  dl.hashes { margin: 8px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: .88rem; }
+  dl.hashes dt { color: var(--muted); }
+  dl.hashes dd { margin: 0; min-width: 0; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; overflow-wrap: anywhere; }
+  pre { margin: 6px 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; overflow-x: auto; font-size: .9rem; }
+  ul.plain { margin: 8px 0 0; padding-left: 1.2em; }
+  ul.plain li { margin: 5px 0; }
+  .missing { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); }
+  .missing ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .missing li { overflow-wrap: anywhere; }
+  #fatal, .fatal { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; font-weight: 600; }
+  footer { color: var(--muted); font-size: .88rem; padding-top: 4px; padding-bottom: 36px; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .drop { transition: none; } }
+  @media (max-width: 520px) {
+    .band svg { width: 42px; height: 52px; }
+    dl.hashes { grid-template-columns: 1fr; gap: 0; }
+    dl.hashes dd { margin-bottom: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="band-inner">
+    <svg viewBox="322 276 380 472" aria-hidden="true" focusable="false">
+      <path fill="#fff" d="M322 340Q432 328 512 276Q592 328 702 340V500C702 624 612 706 512 748C412 706 322 624 322 500Z"/>
+      <circle cx="494" cy="476" r="80" fill="none" stroke="#2638AD" stroke-width="34"/>
+      <path d="M556 538L612 594" stroke="#2638AD" stroke-width="38" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Affiant file verifier</h1>
+      <p>Check that a file is identical to the one listed in an Affiant report.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <noscript><p class="fatal">This page needs JavaScript to hash files. Nothing is sent anywhere; the script runs inside this page. You can also check a file from the command line, as described below.</p></noscript>
+  <p id="fatal" role="alert" hidden></p>
+
+  <div class="private">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+    </svg>
+    <div>
+      <strong>Files never leave this computer.</strong>
+      The hash is worked out inside this page. Nothing is uploaded, nothing is stored, and the page makes no network requests. It works with no internet connection.
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h-files">
+    <h2 id="h-files"><span class="n" aria-hidden="true">1</span>Choose the files to check</h2>
+    <p class="hint">One file, several, or the whole package folder.</p>
+    <div class="drop" id="drop">
+      <p>Drop files or a folder here</p>
+      <div class="row">
+        <button type="button" class="primary" id="pick-files">Choose Files</button>
+        <button type="button" id="pick-folder">Choose Folder</button>
+      </div>
+      <input type="file" id="in-files" multiple hidden>
+      <input type="file" id="in-folder" webkitdirectory multiple hidden>
+    </div>
+    <p class="hint">Files up to 256 MB are read into memory in one piece. Larger files are read a piece at a time, which is slower. A very large file may still be more than this browser can handle; if one cannot be read, use the command line as shown at the bottom of this page.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-expected">
+    <h2 id="h-expected"><span class="n" aria-hidden="true">2</span>Give the hashes from the report</h2>
+    <p class="hint">Use either way, or both.</p>
+    <label class="field" for="paste">Paste one hash, or one line per file as <span class="mono">hash&nbsp;&nbsp;filename</span></label>
+    <textarea id="paste" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="paste-note"
+      placeholder="9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  evidence/001-photo.jpg"></textarea>
+    <p class="hint" id="paste-note" aria-live="polite"></p>
+    <h3 id="h-manifest">Or choose the package's manifest</h3>
+    <p class="hint">An Affiant package has a file named <code>manifest.json</code> that lists every file with its hash. <code>PACKAGE-SHA256.txt</code> and <code>manifest.csv</code> work too. If you chose the whole package folder in step 1, these are picked up for you.</p>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="pick-manifest">Choose Manifest File</button>
+      <input type="file" id="in-manifest" accept=".json,.txt,.csv,.sha256,application/json,text/plain,text/csv" multiple hidden>
+    </div>
+    <ul class="loaded" id="loaded" aria-label="Hash lists in use"></ul>
+    <p class="hint" id="manifest-note" hidden>A manifest that travels with the files can be changed along with them. For the strongest check, also compare the hash of <code>manifest.json</code> with the package hash you were given separately, such as the one quoted in an email or a filing.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-results">
+    <h2 id="h-results"><span class="n" aria-hidden="true">3</span>Results</h2>
+    <p id="summary" role="status" aria-live="polite">Choose a file to begin.</p>
+    <div class="row" id="result-actions" hidden style="margin-top:8px">
+      <button type="button" class="small" id="clear">Clear Files</button>
+    </div>
+    <ul id="results" aria-label="Files checked"></ul>
+    <div class="missing" id="missing" hidden></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-means">
+    <h2 id="h-means">What a match means</h2>
+    <ul class="plain">
+      <li><strong>Match</strong> shows that the file is identical, byte for byte, to the one that was hashed.</li>
+      <li>It says nothing about who made the file, how it was obtained, or whether its content is true.</li>
+      <li><strong>Does not match</strong> shows that the file differs from the one that was hashed, even if by a single byte. Opening and saving a file again, or sending a photo through a messaging app, is enough to change it.</li>
+      <li>The check is only as good as the hash you compare against. Take it from the report or from the person who sent it, not from a note that came along with a changed file.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-cli">
+    <h2 id="h-cli">Check from the command line</h2>
+    <p>For very large files, or if you would rather not use a browser, your computer can work out the same hash. Compare the result with the hash in the report.</p>
+    <h3>Mac (Terminal)</h3>
+    <pre><code>shasum -a 256 file</code></pre>
+    <h3>Windows (Command Prompt)</h3>
+    <pre><code>certutil -hashfile file SHA256</code></pre>
+    <p class="hint">Replace <code>file</code> with the path to the file. Dragging the file onto the Terminal or Command Prompt window types its path for you.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Affiant file verifier. A single page with no outside code, no tracking and no network requests. It can be saved and opened from a disk.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- SHA-256, a piece at a time ----------
+     Used for files too large to hand to the browser in one piece, and where the browser's own
+     implementation is not offered (a page opened over plain http). Checked against the browser's on load. */
+  var K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function Sha256() {
+    this.h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    this.block = new Uint8Array(64);
+    this.used = 0;
+    this.total = 0;
+    this.w = new Uint32Array(64);
+  }
+
+  Sha256.prototype.compress = function (p, o) {
+    var w = this.w, h = this.h, i;
+    for (i = 0; i < 16; i++) {
+      w[i] = (p[o + i * 4] << 24) | (p[o + i * 4 + 1] << 16) | (p[o + i * 4 + 2] << 8) | p[o + i * 4 + 3];
+    }
+    for (i = 16; i < 64; i++) {
+      var x = w[i - 15], y = w[i - 2];
+      var s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      var s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+    for (i = 0; i < 64; i++) {
+      var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      var t1 = (hh + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      var t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
+  };
+
+  Sha256.prototype.update = function (bytes) {
+    var n = bytes.length, i = 0;
+    this.total += n;
+    if (this.used) {
+      var take = Math.min(64 - this.used, n);
+      this.block.set(bytes.subarray(0, take), this.used);
+      this.used += take; i = take;
+      if (this.used < 64) return this;
+      this.compress(this.block, 0);
+      this.used = 0;
+    }
+    for (; i + 64 <= n; i += 64) this.compress(bytes, i);
+    if (i < n) { this.block.set(bytes.subarray(i), 0); this.used = n - i; }
+    return this;
+  };
+
+  Sha256.prototype.hex = function () {
+    // The length goes on the end as a 64-bit count of bits. Work it out from the byte count before padding changes it.
+    var total = this.total, hi = Math.floor(total / 0x20000000), lo = (total % 0x20000000) * 8;
+    var padLength = (this.used < 56 ? 56 : 120) - this.used;
+    var tail = new Uint8Array(padLength + 8);
+    tail[0] = 0x80;
+    var view = new DataView(tail.buffer);
+    view.setUint32(padLength, hi >>> 0);
+    view.setUint32(padLength + 4, lo >>> 0);
+    this.update(tail);
+    var out = '';
+    for (var i = 0; i < 8; i++) out += ('00000000' + this.h[i].toString(16)).slice(-8);
+    return out;
+  };
+
+  function toHex(buffer) {
+    var b = new Uint8Array(buffer), out = '';
+    for (var i = 0; i < b.length; i++) out += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+    return out;
+  }
+
+  /* ---------- Reading lists of expected hashes ---------- */
+
+  var HEX64 = /^[0-9a-f]{64}$/i;
+
+  // The manifest.json that Affiant writes into a package: `items` are the evidence files,
+  // `documents` the report and logs. Each has `file` (its path in the package) and `sha256`.
+  function parseManifest(obj) {
+    if (!obj || typeof obj !== 'object' || (!Array.isArray(obj.items) && !Array.isArray(obj.documents))) return null;
+    var entries = [];
+    (Array.isArray(obj.items) ? obj.items : []).concat(Array.isArray(obj.documents) ? obj.documents : []).forEach(function (it) {
+      if (it && typeof it.sha256 === 'string' && HEX64.test(it.sha256.trim())) {
+        entries.push({
+          hash: it.sha256.trim().toLowerCase(),
+          name: typeof it.file === 'string' ? it.file : '',
+          alt: typeof it.originalName === 'string' ? it.originalName : ''
+        });
+      }
+    });
+    var about = [];
+    if (typeof obj.caseNumber === 'string' && obj.caseNumber) about.push('case ' + obj.caseNumber);
+    if (typeof obj.createdAtUTC === 'string' && obj.createdAtUTC) about.push('made ' + obj.createdAtUTC);
+    if (typeof obj.preparedBy === 'string' && obj.preparedBy) about.push('by ' + obj.preparedBy);
+    return { entries: entries, about: about.join(', '), skipped: 0 };
+  }
+
+  function splitCSVLine(line) {
+    var out = [], cur = '', quoted = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (quoted) {
+        if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else quoted = false; }
+        else cur += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ',') { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  // manifest.csv has two hash columns (the file's and the custody record's), so it is read by its header.
+  function parseCSV(lines) {
+    var head = splitCSVLine(lines[0]).map(function (s) { return s.trim().toLowerCase(); });
+    var hashAt = head.indexOf('sha256'), fileAt = head.indexOf('file'), origAt = head.indexOf('original_name');
+    if (hashAt < 0) return null;
+    var entries = [], skipped = 0;
+    lines.slice(1).forEach(function (line) {
+      if (!line.trim()) return;
+      var f = splitCSVLine(line), hash = (f[hashAt] || '').trim();
+      if (HEX64.test(hash)) entries.push({ hash: hash.toLowerCase(), name: fileAt >= 0 ? (f[fileAt] || '') : '', alt: origAt >= 0 ? (f[origAt] || '') : '' });
+      else skipped++;
+    });
+    return { entries: entries, about: '', skipped: skipped };
+  }
+
+  // Pasted text or a text file: a manifest, a CSV, or lines in any of the usual shapes.
+  function parseExpected(text) {
+    text = String(text || '').replace(/^﻿/, '');
+    var trimmed = text.trim();
+    if (!trimmed) return { entries: [], about: '', skipped: 0 };
+    if (trimmed[0] === '{') {
+      try { var m = parseManifest(JSON.parse(trimmed)); if (m) return m; } catch (e) { /* not JSON after all; read it as lines */ }
+    }
+    var lines = text.split(/\r\n|\n|\r/);
+    var first = lines[0] || '';
+    if (first.indexOf(',') >= 0 && /(^|,)\s*"?sha256"?\s*(,|$)/i.test(first)) {
+      var c = parseCSV(lines);
+      if (c) return c;
+    }
+    var entries = [], skipped = 0;
+    lines.forEach(function (raw) {
+      var line = raw.trim(), m;
+      if (!line || line[0] === '#') return;
+      if ((m = /^([0-9a-f]{64})\s+\*?(.+)$/i.exec(line))) {                       // shasum, sha256sum, PACKAGE-SHA256.txt
+        entries.push({ hash: m[1].toLowerCase(), name: m[2].trim(), alt: '' });
+      } else if ((m = /^SHA-?(?:2-)?256\s*\((.+)\)\s*=\s*([0-9a-f]{64})$/i.exec(line))) {  // BSD and openssl style
+        entries.push({ hash: m[2].toLowerCase(), name: m[1].trim(), alt: '' });
+      } else if (HEX64.test(line.replace(/[\s:]/g, ''))) {                         // a hash alone, even spaced out as old certutil prints it
+        entries.push({ hash: line.replace(/[\s:]/g, '').toLowerCase(), name: '', alt: '' });
+      } else {
+        var found = line.match(/(^|[^0-9a-f])([0-9a-f]{64})(?![0-9a-f])/ig);
+        if (found && found.length === 1) {                                           // "name: hash" and the like
+          var hash = /([0-9a-f]{64})/i.exec(found[0])[1];
+          var name = line.replace(hash, ' ').replace(/^[\s:=,;|-]+|[\s:=,;|-]+$/g, '').replace(/^SHA-?256\b[\s:=]*/i, '').trim();
+          entries.push({ hash: hash.toLowerCase(), name: name, alt: '' });
+        } else skipped++;
+      }
+    });
+    return { entries: entries, about: '', skipped: skipped };
+  }
+
+  /* ---------- Deciding the result for one file ---------- */
+
+  // Names are compared without regard to case or to how accents are stored, which differs between a Mac and Windows.
+  function norm(s) {
+    s = String(s || '').replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+/, '');
+    return (s.normalize ? s.normalize('NFC') : s).toLowerCase();
+  }
+  function base(s) { var n = norm(s); return n.slice(n.lastIndexOf('/') + 1); }
+
+  // path: the file's name, or its path inside a chosen folder. hash: what was worked out. expected: the entries in use.
+  function judge(path, hash, expected) {
+    if (!expected.length) return { state: 'hashed', detail: 'Nothing to compare with yet. Give a hash in step 2.' };
+    var p = norm(path), b = base(path);
+    var named = expected.filter(function (e) { return e.name || e.alt; });
+    var byPath = named.filter(function (e) { var n = norm(e.name); return n && (p === n || p.slice(-(n.length + 1)) === '/' + n); });
+    var byName = named.filter(function (e) { return e.name && base(e.name) === b; });
+    var byAlt = named.filter(function (e) { return e.alt && base(e.alt) === b; });
+    var candidates = byPath.length ? byPath : byName.length ? byName : byAlt;
+    var same = expected.filter(function (e) { return e.hash === hash; });
+
+    if (candidates.length) {
+      var hit = candidates.filter(function (e) { return e.hash === hash; })[0];
+      if (hit) return { state: 'match', detail: 'Identical to the file listed as ' + (hit.name || hit.alt) + '.', expected: hit.hash };
+      return { state: 'nomatch', detail: 'This file differs from the one listed as ' + (candidates[0].name || candidates[0].alt) + '.', expected: candidates[0].hash };
+    }
+    if (same.length) {
+      var listed = same[0].name || same[0].alt;
+      return { state: 'match', detail: listed ? 'Identical to the file listed as ' + listed + '. Only the name is different.' : 'Identical to the file that was hashed.', expected: hash };
+    }
+    if (named.length === expected.length) {
+      return { state: 'unlisted', detail: 'This file is not in the list by name, and its hash is not in the list either, so there is nothing to compare it with.' };
+    }
+    var bare = expected.filter(function (e) { return !e.name && !e.alt; });
+    return { state: 'nomatch', detail: bare.length === 1 && !named.length ? 'This file differs from the one that was hashed.' : 'The hash of this file is not among the ones given.',
+             expected: bare.length === 1 && !named.length ? bare[0].hash : '' };
+  }
+
+  // Listed files that were not among the ones chosen. Only meaningful for entries that have a name.
+  function notChecked(paths, expected) {
+    var ps = paths.map(norm), bs = paths.map(base);
+    return expected.filter(function (e) {
+      if (!e.name) return false;
+      var n = norm(e.name), nb = base(e.name), ab = e.alt ? base(e.alt) : null;
+      return !ps.some(function (p, i) { return p === n || p.slice(-(n.length + 1)) === '/' + n || bs[i] === nb || (ab && bs[i] === ab); });
+    }).map(function (e) { return e.name; });
+  }
+
+  var api = { Sha256: Sha256, parseExpected: parseExpected, parseManifest: parseManifest, judge: judge, notChecked: notChecked };
+  if (typeof globalThis !== 'undefined') globalThis.AffiantVerifier = api;
+  if (typeof document === 'undefined') return;
+
+  /* ---------- The page ---------- */
+
+  var WHOLE_FILE_LIMIT = 256 * 1024 * 1024;   // above this, read in pieces instead of all at once
+  var PIECE = 8 * 1024 * 1024;
+  var subtle = (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function') ? crypto.subtle : null;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;   // everything from a file or a paste goes in as text, never as markup
+    return e;
+  }
+
+  var ICONS = {
+    match: '<path d="M3.5 8.5l3 3 6-7"/>',
+    nomatch: '<path d="M4 4l8 8M12 4l-8 8"/>',
+    error: '<path d="M8 3.5v5.5M8 12v.5"/>',
+    unlisted: '<path d="M6 6a2 2 0 1 1 3 1.7c-.7.5-1 .9-1 1.8M8 12.2v.3"/>',
+    hashed: '<path d="M6 2.5L5 13.5M11 2.5l-1 11M3 6h10.5M2.5 10H13"/>',
+    working: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>'
+  };
+  var WORDS = { match: 'Match', nomatch: 'Does not match', error: 'Could not read', unlisted: 'Not in the list', hashed: 'Hashed', working: 'Hashing' };
+
+  function badge(state, text) {
+    var b = el('span', 'badge');
+    // The icon markup is a fixed string from the table above, not anything read from a file.
+    b.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ICONS[state] + '</svg>';
+    b.appendChild(el('span', null, text || WORDS[state]));
+    return b;
+  }
+
+  function sizeText(n) {
+    if (n < 1024) return n + ' bytes';
+    var units = ['KB', 'MB', 'GB', 'TB'], v = n / 1024, i = 0;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + ' ' + units[i];
+  }
+
+  var files = [];        // { id, file, path, hash, error, progress }
+  var lists = [];        // { label, entries, about, skipped }
+  var nextID = 1, running = false;
+
+  function expectedNow() {
+    var all = parseExpected($('paste').value).entries.slice();
+    lists.forEach(function (l) { all = all.concat(l.entries); });
+    return all;
+  }
+
+  async function hashFile(item) {
+    var file = item.file;
+    if (subtle && file.size <= WHOLE_FILE_LIMIT) {
+      try { return toHex(await subtle.digest('SHA-256', await file.arrayBuffer())); }
+      catch (e) { /* too big to hold at once on this device; fall through and read it in pieces */ }
+    }
+    var sha = new Sha256();
+    for (var at = 0; at < file.size; at += PIECE) {
+      sha.update(new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer()));
+      item.progress = Math.min(99, Math.floor(((at + PIECE) / file.size) * 100));
+      var slot = document.querySelector('[data-progress="' + item.id + '"]');
+      if (slot) slot.textContent = 'Hashing ' + item.progress + '%';
+      await new Promise(function (r) { setTimeout(r, 0); });   // let the page stay responsive
+    }
+    return sha.hex();
+  }
+
+  async function run() {
+    if (running) return;
+    running = true;
+    try {
+      for (;;) {
+        var item = files.filter(function (f) { return !f.hash && !f.error; })[0];
+        if (!item) break;
+        try { item.hash = await hashFile(item); }
+        catch (e) { item.error = 'The browser could not read this file. It may be too large for its memory, or it may have moved. Try the command line, shown below.'; }
+        render();
+      }
+    } finally { running = false; }
+  }
+
+  function addFiles(list) {
+    var added = false;
+    list.forEach(function (entry) {
+      var file = entry.file, path = entry.path || file.webkitRelativePath || file.name;
+      if (files.some(function (f) { return f.path === path && f.file.size === file.size && f.file.lastModified === file.lastModified; })) return;
+      files.push({ id: nextID++, file: file, path: path, hash: '', error: '', progress: 0 });
+      added = true;
+      // A package's own lists are used as the expected hashes, and the page says so in step 2.
+      var b = base(path);
+      if ((b === 'manifest.json' || b === 'package-sha256.txt') && file.size < 32 * 1024 * 1024) loadList(file, path + ' (from the files you chose)', true);
+    });
+    if (added) { render(); run(); }
+  }
+
+  function loadList(file, label, quiet) {
+    file.text().then(function (text) {
+      var parsed = parseExpected(text);
+      if (!parsed.entries.length) {
+        if (!quiet) $('paste-note').textContent = 'No SHA-256 hashes were found in ' + file.name + '.';
+        return;
+      }
+      if (lists.some(function (l) { return l.label === label; })) lists = lists.filter(function (l) { return l.label !== label; });
+      lists.push({ label: label, entries: parsed.entries, about: parsed.about, skipped: parsed.skipped });
+      render();
+    }, function () {
+      if (!quiet) $('paste-note').textContent = file.name + ' could not be read.';
+    });
+  }
+
+  function renderLists() {
+    var ul = $('loaded');
+    ul.textContent = '';
+    lists.forEach(function (l) {
+      var li = el('li');
+      var n = l.entries.length;
+      li.appendChild(el('span', null, l.label + ': ' + n + (n === 1 ? ' hash' : ' hashes') + (l.about ? ' (' + l.about + ')' : '')));
+      var remove = el('button', 'small', 'Remove');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', 'Remove ' + l.label);
+      remove.addEventListener('click', function () { lists = lists.filter(function (x) { return x !== l; }); render(); $('pick-manifest').focus(); });
+      li.appendChild(remove);
+      ul.appendChild(li);
+    });
+    $('manifest-note').hidden = !lists.length;
+
+    var pasted = parseExpected($('paste').value), note = '';
+    if ($('paste').value.trim()) {
+      note = pasted.entries.length ? 'Read ' + pasted.entries.length + (pasted.entries.length === 1 ? ' hash' : ' hashes') + ' from the box.' : 'No SHA-256 hash found in the box yet. A SHA-256 hash is 64 characters, using the digits 0 to 9 and the letters a to f.';
+      if (pasted.entries.length && pasted.skipped) note += ' ' + pasted.skipped + (pasted.skipped === 1 ? ' line was' : ' lines were') + ' skipped because no hash was found in ' + (pasted.skipped === 1 ? 'it.' : 'them.');
+    }
+    $('paste-note').textContent = note;
+  }
+
+  function hashRow(dl, label, value, withCopy) {
+    dl.appendChild(el('dt', null, label));
+    var dd = el('dd');
+    dd.appendChild(el('code', null, value));
+    if (withCopy) {
+      var copy = el('button', 'small', 'Copy');
+      copy.type = 'button';
+      copy.style.marginLeft = '8px';
+      copy.setAttribute('aria-label', 'Copy the hash of this file');
+      copy.addEventListener('click', function () {
+        var done = function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done, function () {});
+        else {
+          var t = document.createElement('textarea');
+          t.value = value; document.body.appendChild(t); t.select();
+          try { document.execCommand('copy'); done(); } catch (e) { /* the hash is on screen to select by hand */ }
+          document.body.removeChild(t);
+        }
+      });
+      dd.appendChild(copy);
+    }
+    dl.appendChild(dd);
+  }
+
+  function render() {
+    renderLists();
+    var expected = expectedNow();
+    var ul = $('results');
+    ul.textContent = '';
+    var count = { match: 0, nomatch: 0, unlisted: 0, hashed: 0, error: 0, working: 0 };
+
+    files.forEach(function (item) {
+      var verdict = item.error ? { state: 'error', detail: item.error }
+        : item.hash ? judge(item.path, item.hash, expected)
+        : { state: 'working', detail: '' };
+      // The package hash file is the one file in a package that nothing else lists.
+      if (verdict.state === 'unlisted' && base(item.path) === 'package-sha256.txt') {
+        verdict = { state: 'hashed', detail: 'This file holds the hash of manifest.json and is used as a list of expected hashes. Nothing lists it in turn.' };
+      }
+      count[verdict.state]++;
+      var li = el('li', verdict.state);
+      var top = el('div', 'top');
+      var b = badge(verdict.state, verdict.state === 'working' ? (item.progress ? 'Hashing ' + item.progress + '%' : 'Hashing') : null);
+      if (verdict.state === 'working') b.lastChild.setAttribute('data-progress', item.id);
+      top.appendChild(b);
+      top.appendChild(el('span', 'fname', item.path));
+      top.appendChild(el('span', 'fsize', sizeText(item.file.size)));
+      li.appendChild(top);
+      if (verdict.detail) li.appendChild(el('p', 'detail', verdict.detail));
+      if (item.hash) {
+        var dl = el('dl', 'hashes');
+        hashRow(dl, 'SHA-256 of this file', item.hash, true);
+        if (verdict.state === 'nomatch' && verdict.expected) hashRow(dl, 'Expected', verdict.expected, false);
+        li.appendChild(dl);
+      }
+      ul.appendChild(li);
+    });
+
+    var done = files.length - count.working, parts = [];
+    if (!files.length) parts.push('Choose a file to begin.');
+    else {
+      if (count.working) parts.push('Checked ' + done + ' of ' + files.length + ' files so far.');
+      else parts.push(files.length === 1 ? '1 file checked.' : files.length + ' files checked.');
+      if (count.match) parts.push(count.match + (count.match === 1 ? ' matches.' : ' match.'));
+      if (count.nomatch) parts.push(count.nomatch + (count.nomatch === 1 ? ' does not match.' : ' do not match.'));
+      if (count.unlisted) parts.push(count.unlisted + (count.unlisted === 1 ? ' is' : ' are') + ' not in the list.');
+      if (count.error) parts.push(count.error + ' could not be read.');
+      if (count.hashed) parts.push(expected.length ? '' : 'Give a hash in step 2 to compare.');
+    }
+    $('summary').textContent = parts.filter(Boolean).join(' ');
+    $('result-actions').hidden = !files.length;
+
+    var box = $('missing');
+    box.textContent = '';
+    var missing = files.length && !count.working ? notChecked(files.map(function (f) { return f.path; }), expected) : [];
+    box.hidden = !missing.length;
+    if (missing.length) {
+      box.appendChild(el('strong', null, missing.length === 1 ? '1 listed file was not among the files you chose, so it was not checked:' : missing.length + ' listed files were not among the files you chose, so they were not checked:'));
+      var list = el('ul');
+      missing.slice(0, 50).forEach(function (name) { list.appendChild(el('li', null, name)); });
+      if (missing.length > 50) list.appendChild(el('li', null, 'and ' + (missing.length - 50) + ' more'));
+      box.appendChild(list);
+    }
+  }
+
+  /* ---------- Wiring ---------- */
+
+  function fromInput(input) {
+    var picked = Array.prototype.map.call(input.files, function (f) { return { file: f, path: f.webkitRelativePath || f.name }; });
+    input.value = '';   // so choosing the same file again is noticed
+    return picked;
+  }
+
+  $('pick-files').addEventListener('click', function () { $('in-files').click(); });
+  $('pick-folder').addEventListener('click', function () { $('in-folder').click(); });
+  $('pick-manifest').addEventListener('click', function () { $('in-manifest').click(); });
+  $('in-files').addEventListener('change', function () { addFiles(fromInput(this)); });
+  $('in-folder').addEventListener('change', function () { addFiles(fromInput(this)); });
+  $('in-manifest').addEventListener('change', function () {
+    fromInput(this).forEach(function (p) { loadList(p.file, p.file.name, false); });
+  });
+  if (!('webkitdirectory' in $('in-folder'))) $('pick-folder').hidden = true;
+
+  $('paste').addEventListener('input', render);
+  $('clear').addEventListener('click', function () {
+    files = [];
+    lists = lists.filter(function (l) { return l.label.indexOf('(from the files you chose)') < 0; });
+    render();
+    $('pick-files').focus();
+  });
+
+  // A dropped folder arrives as an entry to walk; plain files arrive directly.
+  function walk(entry, prefix, out) {
+    return new Promise(function (resolve) {
+      if (entry.isFile) {
+        entry.file(function (f) { out.push({ file: f, path: prefix + f.name }); resolve(); }, function () { resolve(); });
+      } else if (entry.isDirectory) {
+        var reader = entry.createReader(), all = [];
+        (function more() {
+          reader.readEntries(function (batch) {
+            if (batch.length) { all = all.concat(Array.prototype.slice.call(batch)); more(); }
+            else Promise.all(all.map(function (e) { return walk(e, prefix + entry.name + '/', out); })).then(resolve);
+          }, function () { resolve(); });
+        })();
+      } else resolve();
+    });
+  }
+
+  var drop = $('drop'), depth = 0;
+  ['dragenter', 'dragover'].forEach(function (name) {
+    document.addEventListener(name, function (e) { e.preventDefault(); });   // a missed drop must not navigate away to the file
+  });
+  document.addEventListener('drop', function (e) { e.preventDefault(); });
+  drop.addEventListener('dragenter', function () { depth++; drop.classList.add('over'); });
+  drop.addEventListener('dragleave', function () { if (--depth <= 0) { depth = 0; drop.classList.remove('over'); } });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault();
+    depth = 0; drop.classList.remove('over');
+    var dt = e.dataTransfer;
+    if (!dt) return;
+    var entries = [];
+    if (dt.items && dt.items.length && dt.items[0].webkitGetAsEntry) {
+      for (var i = 0; i < dt.items.length; i++) {
+        var en = dt.items[i].kind === 'file' ? dt.items[i].webkitGetAsEntry() : null;
+        if (en) entries.push(en);
+      }
+    }
+    if (entries.length) {
+      var out = [];
+      Promise.all(entries.map(function (en) { return walk(en, '', out); })).then(function () {
+        out.sort(function (a, b) { return a.path < b.path ? -1 : a.path > b.path ? 1 : 0; });
+        addFiles(out);
+      });
+    } else {
+      addFiles(Array.prototype.map.call(dt.files || [], function (f) { return { file: f, path: f.name }; }));
+    }
+  });
+
+  // Before anything is shown as a result, make sure the arithmetic is right on this browser.
+  var ABC = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+  function fatal(message) {
+    var box = $('fatal');
+    box.textContent = message;
+    box.hidden = false;
+    ['pick-files', 'pick-folder', 'pick-manifest'].forEach(function (id) { $(id).disabled = true; });
+    files = []; addFiles = function () {};
+  }
+  var abc = new Uint8Array([97, 98, 99]);
+  if (new Sha256().update(abc).hex() !== ABC) fatal('This browser did not pass the page’s self-test, so results here cannot be trusted. Use the command line, shown below.');
+  else if (subtle) {
+    subtle.digest('SHA-256', abc).then(function (d) {
+      if (toHex(d) !== ABC) fatal('This browser did not pass the page’s self-test, so results here cannot be trusted. Use the command line, shown below.');
+    }, function () { subtle = null; });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

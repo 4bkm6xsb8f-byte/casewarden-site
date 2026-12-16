@@ -16,3 +16,9 @@ that is not on that scale.
 
 `img/` holds four product screenshots captured from the real app. Regenerate them when the
 interface changes: three Mac views at 624x390 and one phone view at 506x1100.
+
+## verify/
+
+`verify/index.html` is a copy. The original lives in the app repository at
+`Docs/verifier/index.html`, next to the code that writes the hashes it checks. Edit it there and
+copy it across; a change made here would be silently overwritten by the next copy.
