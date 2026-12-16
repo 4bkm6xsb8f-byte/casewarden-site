@@ -1,0 +1,18 @@
+# Affiant — marketing site
+
+One self-contained page. No build step, no dependencies, no third-party requests at load:
+the typeface is self-hosted in `fonts/` with its OFL licence alongside, the favicon is an
+inline data URI, and the only script is inline and talks to nothing.
+
+Served by GitHub Pages from `main`.
+
+## Editing
+
+`index.html` is the whole site. Type sizes come from the ten-step scale declared at the top
+of its `<style>` block — six text steps and four display steps. Nothing should use a size
+that is not on that scale.
+
+## Screenshots
+
+`img/` holds four product screenshots captured from the real app. Regenerate them when the
+interface changes: three Mac views at 624x390 and one phone view at 506x1100.

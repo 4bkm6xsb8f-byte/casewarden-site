@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiant — case file and evidence software for private investigators</title>
+<meta name="description" content="The case record, search log and evidence locker for private investigators. Encrypted on your own Mac, iPhone and iPad. Every exhibit can be checked against its hash by the attorney who receives it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Affiant — Case files you can stand behind">
+<meta property="og:description" content="The case record, search log and evidence locker for private investigators. Your files stay on your devices. Every exhibit can be verified by the side that receives it.">
+<!-- PLACEHOLDER: og:image must become an absolute https URL before this page is shared. Facebook,
+     LinkedIn, Slack and X do not resolve a relative image path, so no preview image is shown until
+     the product domain is registered. Add og:url and a <link rel="canonical"> at the same time. -->
+<meta property="og:image" content="img/mac-timeline.jpg">
+<meta property="og:image:alt" content="The Affiant Mac app showing a case timeline.">
+<meta property="og:site_name" content="Affiant">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Affiant — Case files you can stand behind">
+<meta name="twitter:description" content="The case record, search log and evidence locker for private investigators. Your files stay on your devices. Every exhibit can be verified by the side that receives it.">
+<meta name="twitter:image" content="img/mac-timeline.jpg">
+<meta name="twitter:image:alt" content="The Affiant Mac app showing a case timeline.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='262 226 500 572'%3E%3Cpath d='M322 340 Q432 328 512 276 Q592 328 702 340 L702 500 C702 624 612 706 512 748 C412 706 322 624 322 500 Z' fill='%23405CED'/%3E%3Ccircle cx='494' cy='476' r='80' fill='none' stroke='%23fff' stroke-width='34'/%3E%3Cpath d='M556 538 L612 594' stroke='%23fff' stroke-width='38' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- PLACEHOLDER: replace hello@affiant.app throughout once the product domain is registered. -->
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Inter is served from this site, not from a font host: a page whose argument is that your files
+   stay on your own hardware should not hand every visitor's address to a third party to render
+   its own text. Inter is under the SIL Open Font License 1.1; the licence travels in
+   fonts/Inter-OFL.txt. One variable file covers every weight the page uses. */
+@font-face{
+  font-family:'Inter';
+  font-style:normal;
+  font-display:swap;
+  font-weight:100 900;
+  src:url(fonts/inter-latin.woff2) format('woff2-variations');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:root{
+  --brand:#405CED; --brand-bright:#5470FA; --brand-deep:#1A2675; --brand-ink:#2638AD;
+  --brand-tint:#ECEFFE;
+  --paper:#FFFFFF; --mist:#F4F5F9; --line:#E3E6EE;
+  --ink:#111827; --ink-muted:#5B6475;
+  --verified:#177A43; --attention:#B45309;
+  /* Type scale. Ten steps, six for text and four for display. Nothing off-scale:
+     if a size is not here, it does not belong on the page. */
+  --t-caption:12px; --t-small:14px; --t-body:17px; --t-lead:19px;
+  --t-sub:21px; --t-card:24px;
+  --t-feature:clamp(28px,3.2vw,34px); --t-section:clamp(32px,4.8vw,48px);
+  --t-hero:clamp(40px,7.2vw,72px); --t-figure:clamp(52px,8vw,80px);
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --w:980px; --wn:692px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --brand:#7C91FF; --brand-ink:#B9C4FF; --brand-tint:#1D2446;
+    --paper:#000000; --mist:#15171C; --line:#2C303B;
+    --ink:#F3F4F8; --ink-muted:#A3ABBD;
+    --verified:#4ADE80; --attention:#FBBF24;
+  }
+}
+*{box-sizing:border-box}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--brand); outline-offset:2px; border-radius:4px;
+}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:var(--t-body); line-height:1.5;
+  letter-spacing:-0.012em; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0; line-height:1.07; letter-spacing:-0.022em; font-weight:600}
+p{margin:0}
+a{color:var(--brand); text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%; display:block}
+.w{max-width:var(--w); margin:0 auto; padding:0 22px}
+.n{max-width:var(--wn); margin-left:auto; margin-right:auto}
+.c{text-align:center}
+
+/* ---------- announcement + nav ---------- */
+.ann{
+  background:var(--brand-tint); color:var(--ink);
+  font-size:var(--t-small); line-height:1.4; padding:11px 22px; text-align:center;
+}
+.ann b{font-weight:600}
+.nav{
+  position:sticky; top:0; z-index:50; height:48px;
+  background:color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid var(--line);
+}
+.nav .w{display:flex; align-items:center; height:48px; gap:26px}
+.lock{display:flex; align-items:center; gap:8px; color:var(--ink); font-weight:600; font-size:var(--t-body); letter-spacing:-0.01em}
+.lock:hover{text-decoration:none}
+.lock svg{width:17px; height:19px; flex:none}
+.nav .links{margin-left:auto; display:flex; align-items:center; gap:26px}
+.nav .links a{font-size:var(--t-caption); color:var(--ink); opacity:.85; font-weight:400; letter-spacing:0}
+.nav .links a:hover{opacity:1; text-decoration:none}
+@media (max-width:820px){ .nav .links a.s{display:none} }
+
+/* ---------- type scale ---------- */
+.kicker{font-size:var(--t-lead); font-weight:600; color:var(--brand); letter-spacing:-0.01em; margin-bottom:10px}
+.h-hero{font-size:var(--t-hero); font-weight:600}
+.h-sec{font-size:var(--t-section); font-weight:600}
+.h-sub{font-size:clamp(var(--t-sub),2.4vw,var(--t-card)); font-weight:400; color:var(--ink-muted); line-height:1.35; letter-spacing:-0.01em}
+.body-lg{font-size:var(--t-lead); line-height:1.5; color:var(--ink-muted)}
+.body{font-size:var(--t-body); line-height:1.55; color:var(--ink-muted)}
+.small{font-size:var(--t-small); line-height:1.5; color:var(--ink-muted)}
+
+/* ---------- links & buttons ---------- */
+.chev{font-size:var(--t-lead); color:var(--brand); display:inline-flex; align-items:center; gap:4px}
+.chev::after{content:"\203A"; font-size:1.1em; line-height:1; position:relative; top:-1px}
+.chev:hover{text-decoration:underline}
+.linkrow{display:flex; gap:28px; justify-content:center; flex-wrap:wrap; margin-top:20px}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; padding:0 22px; border-radius:980px;
+  font-size:var(--t-body); font-weight:400; letter-spacing:-0.01em; border:1px solid transparent;
+  cursor:pointer; font-family:inherit; background:var(--brand); color:#fff;
+}
+.btn:hover{background:var(--brand-ink); text-decoration:none}
+.btn-sm{min-height:34px; padding:0 15px; font-size:var(--t-small)}
+.btn-light{background:#fff; color:var(--brand-ink)}
+.btn-light:hover{background:#EEF1FF}
+.btn-line{background:transparent; color:#fff; border-color:rgba(255,255,255,.5)}
+.btn-line:hover{background:rgba(255,255,255,.12)}
+
+/* ---------- sections ---------- */
+.s{padding:100px 0}
+.s-tight{padding:72px 0}
+.bg-mist{background:var(--mist)}
+@media (max-width:700px){ .s{padding:68px 0} .s-tight{padding:52px 0} }
+
+/* ---------- panels ---------- */
+.panel{background:var(--mist); border-radius:22px; padding:44px 36px; overflow:hidden}
+.panel-paper{background:var(--paper)}
+.tri{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+.duo{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
+@media (max-width:860px){ .tri,.duo{grid-template-columns:1fr} }
+.panel h3{font-size:var(--t-card); font-weight:600; margin-bottom:12px; letter-spacing:-0.018em}
+.panel p{font-size:var(--t-body); line-height:1.55; color:var(--ink-muted)}
+.sup{font-size:0.66em; vertical-align:super; color:var(--ink-muted); font-weight:400; letter-spacing:0}
+
+/* ---------- hero shot ---------- */
+.shot{
+  margin-top:52px; border-radius:18px; overflow:hidden;
+  box-shadow:0 1px 2px rgba(17,24,39,.08), 0 18px 48px -12px rgba(17,24,39,.22);
+  background:var(--mist);
+}
+.shot img{width:100%}
+@media (prefers-color-scheme: dark){
+  .shot{box-shadow:0 1px 2px rgba(0,0,0,.6), 0 18px 48px -12px rgba(0,0,0,.8)}
+}
+.shot-cap{margin-top:14px; font-size:var(--t-caption); color:var(--ink-muted); text-align:center}
+
+/* ---------- feature rows ---------- */
+.frow{display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center}
+.frow.rev .ftext{order:2}
+@media (max-width:860px){ .frow{grid-template-columns:1fr; gap:28px} .frow.rev .ftext{order:0} }
+.ftext h3{font-size:var(--t-feature); font-weight:600; margin-bottom:16px}
+.ftext p{font-size:var(--t-body); line-height:1.55; color:var(--ink-muted)}
+.fimg{border-radius:16px; overflow:hidden; background:var(--mist); box-shadow:0 10px 30px -10px rgba(17,24,39,.2)}
+.fimg.phone{max-width:280px; margin:0 auto; border-radius:26px}
+@media (prefers-color-scheme: dark){ .fimg{box-shadow:0 10px 30px -10px rgba(0,0,0,.8)} }
+
+/* ---------- dark brand panel ---------- */
+.dark{
+  background:linear-gradient(135deg, var(--brand-bright) 0%, #3F5AE8 34%, var(--brand-deep) 100%);
+  color:#fff;
+}
+.dark h2,.dark h3{color:#fff}
+.dark .h-sub{color:rgba(255,255,255,.88)}
+.dark .body{color:rgba(255,255,255,.88)}
+.steps{display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-top:56px}
+@media (max-width:880px){ .steps{grid-template-columns:repeat(2,1fr)} }
+.step{background:rgba(0,0,0,.17); border-radius:14px; padding:18px 16px}
+.step .num{font-family:var(--mono); font-size:var(--t-caption); color:rgba(255,255,255,.92); display:block; margin-bottom:8px; letter-spacing:.06em}
+.step b{display:block; font-size:var(--t-body); font-weight:600; margin-bottom:5px}
+.step span{font-size:var(--t-small); line-height:1.45; color:rgba(255,255,255,.93)}
+.spec{
+  margin-top:28px; background:rgba(0,0,0,.3); border-radius:16px; padding:26px 24px;
+  font-family:var(--mono); font-size:var(--t-caption); line-height:1.95; color:#fff;
+  overflow-x:auto; text-align:left; letter-spacing:0; white-space:pre;
+}
+.spec .k{color:rgba(255,255,255,.80)}
+.spec .ok{color:#8FF0B4; font-weight:600}
+
+/* ---------- lists ---------- */
+.plist{margin:0; padding:0; list-style:none}
+.plist li{
+  font-size:var(--t-body); line-height:1.5; color:var(--ink-muted);
+  padding:11px 0 11px 22px; border-bottom:1px solid var(--line); position:relative;
+}
+.plist li:last-child{border-bottom:none}
+.plist li::before{content:""; position:absolute; left:0; top:20px; width:7px; height:7px; border-radius:50%; background:var(--brand)}
+.plist.muted li::before{background:var(--ink-muted); opacity:.5}
+.tagline{font-size:var(--t-caption); font-family:var(--mono); color:var(--ink-muted); letter-spacing:.05em; margin-bottom:6px; display:block}
+.pill{display:inline-block; border-radius:980px; padding:2px 10px; font-size:var(--t-caption); font-weight:600; letter-spacing:0}
+.pill-draft{color:var(--attention); background:color-mix(in srgb, var(--attention) 16%, transparent)}
+
+/* ---------- price ---------- */
+.fig{font-size:var(--t-figure); font-weight:600; letter-spacing:-0.03em; line-height:1}
+
+/* ---------- faq ---------- */
+details{border-top:1px solid var(--line); padding:20px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer; font-size:var(--t-lead); font-weight:500; list-style:none; display:flex; gap:14px; align-items:flex-start; letter-spacing:-0.012em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"\002B"; margin-left:auto; color:var(--brand); font-weight:400; font-size:1.15em; line-height:1.2; flex:none}
+details[open] summary::after{content:"\2212"}
+details .a{color:var(--ink-muted); font-size:var(--t-body); line-height:1.6; margin-top:14px; max-width:62ch}
+
+/* ---------- form ---------- */
+.field{margin-bottom:14px; text-align:left}
+.field label{display:block; font-size:var(--t-small); font-weight:500; margin-bottom:6px; color:var(--ink)}
+.field input,.field select{
+  width:100%; min-height:46px; padding:0 14px; border-radius:12px;
+  border:1px solid var(--line); background:var(--paper); color:var(--ink);
+  font-family:inherit; font-size:var(--t-body);
+}
+.field input:focus,.field select:focus{outline:2px solid var(--brand); outline-offset:0; border-color:var(--brand)}
+.r2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media (max-width:620px){ .r2{grid-template-columns:1fr} }
+.check{display:flex; gap:10px; align-items:flex-start; font-size:var(--t-small); color:var(--ink-muted); text-align:left}
+.check input{width:18px; height:18px; min-height:0; flex:none; margin-top:2px}
+#out{display:none; margin-top:16px; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:18px; text-align:left}
+#out pre{font-family:var(--mono); font-size:var(--t-caption); white-space:pre-wrap; margin:0 0 14px; color:var(--ink); line-height:1.7}
+.outa{display:flex; gap:10px; flex-wrap:wrap}
+
+/* ---------- footer ---------- */
+footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); color:var(--ink-muted); line-height:1.5}
+.notes{border-bottom:1px solid var(--line); padding-bottom:22px; margin-bottom:22px}
+.notes p{margin-bottom:9px; max-width:none}
+.notes sup{font-size:0.72em; margin-right:3px}
+.fcols{display:grid; grid-template-columns:repeat(4,1fr); gap:22px; margin-bottom:26px}
+@media (max-width:760px){ .fcols{grid-template-columns:repeat(2,1fr)} }
+.fcols h3{font-size:var(--t-caption); font-weight:600; color:var(--ink); margin:0 0 9px; line-height:1.5; letter-spacing:-0.012em}
+.fcols a{display:block; color:var(--ink-muted); margin-bottom:7px; font-size:var(--t-caption)}
+.fbot{border-top:1px solid var(--line); padding-top:18px; display:flex; flex-wrap:wrap; gap:14px; align-items:center}
+.fbot .right{margin-left:auto}
+</style>
+</head>
+<body>
+
+<div class="ann">
+  <b>In development.</b> Affiant is being built for working investigators. It is not yet in the App&nbsp;Store.
+</div>
+
+<header class="nav">
+  <div class="w">
+    <a class="lock" href="#top">
+      <svg viewBox="262 226 500 572" role="img" aria-label="Affiant">
+        <path d="M322 340 Q432 328 512 276 Q592 328 702 340 L702 500 C702 624 612 706 512 748 C412 706 322 624 322 500 Z" fill="#405CED"/>
+        <circle cx="494" cy="476" r="80" fill="none" stroke="#fff" stroke-width="34"/>
+        <path d="M556 538 L612 594" stroke="#fff" stroke-width="38" stroke-linecap="round"/>
+      </svg>
+      Affiant
+    </a>
+    <div class="links">
+      <a class="s" href="#overview">Overview</a>
+      <a class="s" href="#evidence">Evidence</a>
+      <a class="s" href="#next">What's next</a>
+      <a class="s" href="#price">Price</a>
+      <a class="btn btn-sm" href="#join">Request access</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="s c">
+  <div class="w">
+    <div class="kicker">Affiant</div>
+    <h1 class="h-hero">Case files you can<br>stand behind.</h1>
+    <p class="h-sub n" style="margin-top:22px">
+      The case record, search log and evidence locker for a working private investigator.
+      On your Mac, iPhone and iPad. Never on our servers.
+    </p>
+    <div class="linkrow">
+      <a class="chev" href="#join">Request early access</a>
+      <a class="chev" href="#evidence">See how evidence works</a>
+    </div>
+    <div class="shot">
+      <img src="img/mac-timeline.jpg" width="624" height="390"
+           alt="The Affiant Mac app showing a case timeline: activity, searches, evidence and expenses in date order.">
+    </div>
+    <p class="shot-cap">Affiant on Mac. Demonstration data.</p>
+  </div>
+</section>
+
+<!-- ================= THREE PILLARS ================= -->
+<section class="s bg-mist" id="overview">
+  <div class="w">
+    <div class="c" style="margin-bottom:52px">
+      <h2 class="h-sec">Built around three things<br>most case software gets wrong.</h2>
+    </div>
+    <div class="tri">
+      <div class="panel panel-paper">
+        <h3>Your files, your&nbsp;hardware.</h3>
+        <p>The case database and the evidence locker are encrypted on your own devices. They sync
+           straight to each other over your network, or through your own iCloud when you ask.
+           There is no account with us and no copy of your work on our side.<span class="sup">1</span></p>
+      </div>
+      <div class="panel panel-paper">
+        <h3>A log that reads as a&nbsp;record.</h3>
+        <p>A regulated search cannot be logged without a permissible purpose and the basis for it.
+           Entries are never edited afterwards: a correction is a new entry linked to the one it
+           corrects.<span class="sup">2</span></p>
+      </div>
+      <div class="panel panel-paper">
+        <h3>Evidence the other side can&nbsp;check.</h3>
+        <p>Every file is hashed and encrypted the moment it is taken in, and the original is never
+           altered. The package you deliver carries the hashes, and a separate single-page verifier lets
+           the receiving attorney check each file in their own browser.<span class="sup">3</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURE ROWS ================= -->
+<section class="s">
+  <div class="w">
+
+    <div class="frow" style="margin-bottom:96px">
+      <div class="ftext">
+        <h3>The field, one tap at a time.</h3>
+        <p>Log what you see as you see it. Each observation keeps the time and, if you allow it, the
+           place. Attach a photograph without leaving the screen. Observations group themselves into
+           surveillance sessions, and a session becomes billable time without retyping a thing.</p>
+      </div>
+      <div class="fimg phone">
+        <img src="img/phone.jpg" width="506" height="1100"
+             alt="Affiant on iPhone, showing a case with its sections and the capture bar.">
+      </div>
+    </div>
+
+    <div class="frow rev" style="margin-bottom:96px">
+      <div class="ftext">
+        <h3>Reports that explain themselves.</h3>
+        <p>Write the assignment, the summary, the findings and the conclusions. Attach the timeline,
+           the exhibit list, the time summary and the photographs. What comes out is a PDF with your
+           name on it — and an export package that tells the reader exactly how to check every file
+           in it.</p>
+      </div>
+      <div class="fimg">
+        <img src="img/mac-report.jpg" width="624" height="390"
+             alt="The report builder in Affiant on Mac, with assignment, summary and findings.">
+      </div>
+    </div>
+
+    <div class="frow">
+      <div class="ftext">
+        <h3>The practice, not just the case.</h3>
+        <p>Rates, retainers, expenses with photographed receipts and invoices as PDFs. An existing
+           caseload brought in from CSV. Licence, insurance and credential dates in one place. A
+           retention and destruction record for files whose time has come.<span class="sup">4</span></p>
+      </div>
+      <div class="fimg">
+        <img src="img/mac-billing.jpg" width="624" height="390"
+             alt="Billing in Affiant on Mac: hourly and mileage rates, a retainer, payment terms and a list of expenses.">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= EVIDENCE (brand panel) ================= -->
+<section class="s dark c" id="evidence">
+  <div class="w">
+    <h2 class="h-sec">What happens to a file<br>you collect.</h2>
+    <p class="h-sub n" style="margin-top:20px">
+      The same six steps for a photograph, a video, a document or a whole web page.
+    </p>
+
+    <div class="steps">
+      <div class="step"><span class="num">01</span><b>Take in</b><span>The file is copied. What you dropped is left untouched.</span></div>
+      <div class="step"><span class="num">02</span><b>Hash</b><span>SHA-256 over the original bytes, recorded at intake.</span></div>
+      <div class="step"><span class="num">03</span><b>Encrypt</b><span>Written to the locker with its own key, on your device.</span></div>
+      <div class="step"><span class="num">04</span><b>Log</b><span>Collector, device, time in UTC, and place if you allowed it.</span></div>
+      <div class="step"><span class="num">05</span><b>Chain</b><span>Every view, export and check appended to a hash-chained record.</span></div>
+      <div class="step"><span class="num">06</span><b>Verify</b><span>The recipient checks the file against its hash in a browser.</span></div>
+    </div>
+
+    <div class="spec" role="img" aria-label="An example exhibit record: file name, SHA-256 hash, who collected it and when, the place, three custody events, and a check that matches."
+    ><span class="k">EXHIBIT</span>   001 · IMG_0042.jpg · 4.2 MB
+<span class="k">SHA-256</span>   9f2a4c7b1e8d35a06c4f9b2e7d10c8a5
+          3f6b94e2d7c1a085b3f62e94d8c07a15
+<span class="k">TAKEN</span>     2026-11-14 15:08:22 UTC · J. Tienor · iPhone
+<span class="k">PLACE</span>     43.06038, -88.40378
+<span class="k">CUSTODY</span>   1. collected      2026-11-14 15:08:22 UTC
+          2. working copy   2026-11-18 09:22:04 UTC
+          3. exported       2026-11-22 16:40:11 UTC
+<span class="k">CHECKED</span>   2026-11-22 16:40:13 UTC  <span class="ok">▪ matches</span></div>
+
+    <p class="body n" style="margin-top:28px; font-size:var(--t-body)">
+      A SHA-256 hash shows that a file has not changed since it was taken into the evidence locker.
+      It does not show who created the content, that the content is accurate, or that it was
+      lawfully obtained. Affiant is a record-keeping tool, and it says so in the package it
+      produces.
+    </p>
+    <div class="linkrow" style="margin-top:26px">
+      <a class="btn btn-light" href="#join">Request early access</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROADMAP ================= -->
+<section class="s" id="next">
+  <div class="w">
+    <div class="c" style="margin-bottom:52px">
+      <h2 class="h-sec">Where this is going.</h2>
+      <p class="h-sub n" style="margin-top:20px">
+        Today Affiant is built for one investigator working across their own devices.
+        Shared caseloads are next, and early access members set the order.
+      </p>
+    </div>
+    <div class="tri">
+      <div class="panel">
+        <span class="tagline">WORKING TODAY</span>
+        <h3>Built now</h3>
+        <ul class="plist">
+          <li>Cases, clients, subjects, time and expenses on Mac, iPhone and iPad</li>
+          <li>Search log with permissible purpose, corrections and sharing records, and the result
+              attached to the search that authorised it</li>
+          <li>Evidence locker, chain of custody, export package and verifier</li>
+          <li>An email dragged into a case becomes an exhibit, attachments and all, hashed and
+              logged like any other file</li>
+          <li>Field log, interview recording with on-device transcription, photo redaction tools
+              (video itself is not redacted)</li>
+          <li>Client reports as PDF or editable Word, invoices at each client's own rates, and a
+              CSV your accountant or QuickBooks will take</li>
+          <li>Your own logo and colour on the client report and invoice, a practice view of the
+              month, CSV import, licence and retention tracking (Mac)</li>
+          <li>Direct sync between your devices, and through your own iCloud</li>
+        </ul>
+        <p class="small" style="margin-top:14px">Built and unit-tested, but not yet run end to end on
+           real devices: interview recording, transcription and redaction on real photographs. iCloud
+           sync has so far run only in a test zone with demonstration data.</p>
+      </div>
+      <div class="panel">
+        <span class="tagline">NEXT, FOR TWO TO TWENTY</span>
+        <h3>In design</h3>
+        <ul class="plist">
+          <li>A shared caseload, with assignment and hand-off between investigators</li>
+          <li>Roles: who may open a case, log a search, export a package</li>
+          <li>Review before a report leaves the shop</li>
+          <li>One practice-wide view of licences, insurance and retention dates</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <span class="tagline">NOT BUILT, NOT PROMISED</span>
+        <h3>Be clear about this</h3>
+        <ul class="plist muted">
+          <li>It does not supply data on people. Skip tracing runs through your own provider accounts.</li>
+          <li>No client portal, no payment processing, no GPS tracker integration</li>
+          <li>No Windows or Android version. Apple platforms only.</li>
+          <li>Purpose lists, consent guidance and certification wording are
+              <span class="pill pill-draft">Draft</span> until counsel has reviewed them<span class="sup">5</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICE ================= -->
+<section class="s bg-mist" id="price">
+  <div class="w c">
+    <h2 class="h-sec">What it costs.</h2>
+    <p class="h-sub n" style="margin-top:20px">
+      One price for the practice.<br>Every case is included, however many you open.
+    </p>
+
+    <div class="duo" style="margin-top:48px; text-align:left">
+      <div class="panel panel-paper">
+        <h3>Solo practice</h3>
+        <div class="fig" style="margin:14px 0 10px">$39</div>
+        <p>A month, or $390 a year, for a practice of up to three investigators. Unlimited cases,
+           every feature, no add-ons to buy.</p>
+      </div>
+      <div class="panel panel-paper">
+        <h3>Firm</h3>
+        <div class="fig" style="margin:14px 0 10px">$79</div>
+        <p>A month, or $790 a year, for a practice of up to ten investigators. Unlimited cases,
+           every feature, no add-ons to buy.</p>
+      </div>
+    </div>
+
+    <p class="body-lg" style="margin-top:30px">
+      Thirty days free, on live work, without a card.<span class="sup">6</span>
+    </p>
+
+    <p class="small" style="margin-top:18px; max-width:640px; margin-left:auto; margin-right:auto">
+      Read the headcount as who in your practice is licensed to use it, not as a shared caseload.
+      Today each investigator works their own cases across their own devices; assignment, hand-off
+      and roles are in design, not built. If what you need is several people working one case
+      together, this does not do that yet, and the tier above will not change that.
+      Above ten, there is no published price: say so when you apply and we will work it out.
+    </p>
+
+    <div class="duo" style="margin-top:48px; text-align:left">
+      <div class="panel panel-paper">
+        <h3>Nothing here is metered.</h3>
+        <p>Case software charges for what costs it money: cases, storage, seats, concurrent logins.
+           None of that costs us anything, because your files never reach a server of ours. Open four
+           hundred cases or four. Add your partner. The price does not move.</p>
+      </div>
+      <div class="panel panel-paper">
+        <h3>If you ever stop paying.</h3>
+        <p>After twelve months the licence is yours to keep, on the version you paid through. The app
+           keeps working. Your case files were always on your own devices, and an export package is a
+           plain folder of files with a manifest &mdash; not a format only we can read.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="s">
+  <div class="w">
+    <div class="c" style="margin-bottom:44px"><h2 class="h-sec">Questions investigators ask first.</h2></div>
+    <div class="n">
+      <details open>
+        <summary>If my files are on my devices, what happens when I lose one?</summary>
+        <div class="a">Your other device still has them, because they sync to each other rather than
+          to us. The Mac also writes a backup to a folder you choose, and the database and evidence
+          in it stay encrypted. The key lives in your device's Keychain, and you can write down a
+          recovery key at setup. Without that key nobody can open a backup — including us, and
+          including you.</div>
+      </details>
+      <details>
+        <summary>Does it find people, run skip traces or pull records?</summary>
+        <div class="a">No. Affiant keeps the record of the work; it does not supply data on
+          people. For a regulated search it writes the log entry, checks that you have chosen a
+          permissible purpose, and opens your provider's own site. What you do there is between you
+          and that provider. Free public sources — area-code and block assignment, address
+          standardising, VIN decoding and recalls — run from the app, and each one says what is sent
+          and to whom.</div>
+      </details>
+      <details>
+        <summary>Can an attorney actually check what I send them?</summary>
+        <div class="a">Yes, and that is the point. The export package carries each file's SHA-256 and
+          a manifest. The verifier is a single web page that hashes a file in the recipient's own
+          browser and says in words whether it matches. Nothing is uploaded, and they need neither
+          Affiant nor an account.</div>
+      </details>
+      <details>
+        <summary>Is the legal wording reviewed?</summary>
+        <div class="a">Not yet. The permissible-purpose list, the certification form, the
+          recording-consent guidance and the retention periods are drafts, and the app marks them as
+          drafts where you will see them. They will be reviewed by a lawyer before general release.
+          Until then, treat them as a starting point and not as advice.</div>
+      </details>
+      <details>
+        <summary>I have a caseload in another system. Can I move it?</summary>
+        <div class="a">Clients, cases and time entries import from CSV, with a preview before
+          anything is created. Evidence is deliberately not imported in bulk: a file taken in today
+          gets today's date and your name on it, and pretending otherwise would undermine the
+          record. Leave closed files where they are until their retention runs out.</div>
+      </details>
+      <details>
+        <summary>One person builds this. What happens to my files if you stop?</summary>
+        <div class="a">The honest answer, because an evidence system is a bad place for a vague one.
+          Your installed copy keeps working: nothing phones home, there is no licence check that can
+          strand your files, and after twelve months of subscription the licence is yours to keep on
+          the version you paid through. Your data does not depend on this software existing — an
+          export package is a plain folder of files with a manifest, and the verifier is one static
+          page that runs in any browser with no account and no network. What is <em>not</em> yet
+          decided is whether the source would be released or escrowed if development stopped. That
+          question is open, and saying so is better than a promise made up on the spot.</div>
+      </details>
+      <details>
+        <summary>Why Apple only?</summary>
+        <div class="a">Because one person builds it, and doing one platform properly beats doing
+          three badly. Encryption on the device, the Keychain, on-device transcription and Face ID
+          are all things the app leans on rather than reinvents. If that rules you out, say so on the
+          form below — it is the clearest signal we could get.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIGNUP ================= -->
+<section class="s bg-mist" id="join">
+  <div class="w c">
+    <h2 class="h-sec">Request early access.</h2>
+    <p class="h-sub n" style="margin-top:20px">
+      A short list, taken in small groups, starting with investigators who will use it on live work.
+      We will tell you what is missing before you say yes.
+    </p>
+    <form class="panel panel-paper n" id="f" novalidate style="margin-top:44px; padding:34px 30px">
+      <div class="r2">
+        <div class="field"><label for="name">Name</label><input id="name" autocomplete="name" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="r2">
+        <div class="field"><label for="state">State you are licensed in</label><input id="state" placeholder="e.g. Wisconsin"></div>
+        <div class="field"><label for="size">Investigators in your shop</label>
+          <select id="size"><option>Just me</option><option>2 to 5</option><option>6 to 20</option><option>More than 20</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="now">What you keep case files in today</label>
+        <input id="now" placeholder="e.g. a cloud case manager, spreadsheets, paper"></div>
+      <label class="check" style="margin:18px 0">
+        <input type="checkbox" id="beta" checked>
+        <span>I am willing to run a beta build on live work and report what breaks.</span>
+      </label>
+      <button class="btn" type="submit" style="width:100%">Prepare My Request</button>
+      <div id="out" aria-live="polite">
+        <pre id="msg"></pre>
+        <div class="outa">
+          <a class="btn btn-sm" id="mailto" href="#">Open in Mail</a>
+          <button class="btn btn-sm" type="button" id="copy"
+                  style="background:transparent;color:var(--brand);border-color:var(--line)">Copy</button>
+        </div>
+      </div>
+      <p class="small" style="margin-top:18px">
+        Your details go to one person and are used to contact you about Affiant. They are not
+        sold, not shared and not added to any other list. Write to
+        <a href="mailto:hello@affiant.app">hello@affiant.app</a> to be taken off at any time.
+      </p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="w">
+    <div class="notes">
+      <p><sup>1.</sup> Devices sync directly on your local network, or through your own iCloud account
+        when you start a sync. Case records and evidence files are encrypted on the device before they
+        are placed in iCloud, and each file travels under a keyed name that means nothing without your
+        key. Apple can see the size, count and timing of what is stored, and each bundle's device
+        identifier. Remove Everything From iCloud, on the sync screen, deletes it all again; your cases
+        and evidence stay on your devices.</p>
+      <p><sup>2.</sup> Whether a search is lawful, and which permissible purpose applies, is the
+        investigator's responsibility. Affiant records the purpose you select; it does not decide
+        it for you and does not verify it.</p>
+      <p><sup>3.</sup> A SHA-256 hash shows that a file has not changed since it was taken into the
+        evidence locker. It does not show who created the content, that the content is accurate, or
+        that it was lawfully obtained.</p>
+      <p><sup>4.</sup> Affiant does not delete your case files. The retention feature records what
+        was destroyed, by whom and when, for a destruction you carry out yourself.</p>
+      <p><sup>5.</sup> Permissible-purpose lists, recording-consent guidance, retention periods and the
+        certification form are drafts that have not been reviewed by counsel. They are marked as drafts
+        in the app. Nothing in Affiant or on this page is legal advice.</p>
+      <p><sup>6.</sup> This is what we intend to charge at release. Nothing is on sale yet. Early access members keep the price they were quoted. An investigator is a person who opens cases; a client you share a package with is not one, and costs nothing.</p>
+    </div>
+
+    <div class="fcols">
+      <div>
+        <h3>Product</h3>
+        <a href="#overview">Overview</a>
+        <a href="#evidence">Evidence and custody</a>
+        <a href="#next">What's next</a>
+        <a href="#price">Price</a>
+      </div>
+      <div>
+        <h3>For attorneys</h3>
+        <a href="#evidence">How to verify a file</a>
+        <a href="#evidence">What a hash proves</a>
+        <a href="mailto:hello@affiant.app">Ask a question</a>
+      </div>
+      <div>
+        <h3>Early access</h3>
+        <a href="#join">Request access</a>
+        <a href="mailto:hello@affiant.app">Talk to us first</a>
+        <a href="mailto:hello@affiant.app">Walk-through for your chapter</a>
+      </div>
+      <div>
+        <h3>Company</h3>
+        <a href="mailto:hello@affiant.app">Contact</a>
+        <a href="mailto:hello@affiant.app">Privacy policy (draft, on request)</a>
+      </div>
+    </div>
+
+    <div class="fbot">
+      <span>Affiant is a product of FH Development Studio, LLC<br>777 N Jefferson St, Suite 408 PMB 1261, Milwaukee, WI 53202, United States</span>
+      <span class="right">Copyright © 2026 FH Development Studio, LLC. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var f=document.getElementById('f'), out=document.getElementById('out'),
+      msg=document.getElementById('msg'), mailto=document.getElementById('mailto'),
+      copy=document.getElementById('copy'), ADDR='hello@affiant.app';
+  function v(id){ return (document.getElementById(id).value||'').trim(); }
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name=v('name'), email=v('email');
+    if(!name||!email||email.indexOf('@')<1){
+      msg.textContent='Please add your name and a working email address, then try again.';
+      out.style.display='block'; mailto.style.display='none'; copy.style.display='none'; return;
+    }
+    var body='Name: '+name+'\n'+
+      'Email: '+email+'\n'+
+      'Licensed in: '+(v('state')||'—')+'\n'+
+      'Investigators in the shop: '+v('size')+'\n'+
+      'Case files kept in: '+(v('now')||'—')+'\n'+
+      'Willing to run a beta on live work: '+(document.getElementById('beta').checked?'yes':'no')+'\n';
+    msg.textContent=body; mailto.style.display=''; copy.style.display='';
+    mailto.href='mailto:'+ADDR+'?subject='+encodeURIComponent('Affiant early access')+
+      '&body='+encodeURIComponent(body);
+    out.style.display='block'; out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  copy.addEventListener('click', function(){
+    var t=msg.textContent;
+    function done(){ copy.textContent='Copied'; setTimeout(function(){copy.textContent='Copy';},1600); }
+    function fb(){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ copy.textContent='Select and Copy'; }
+      document.body.removeChild(ta); }
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done,fb); } else { fb(); } }
+    catch(e){ fb(); }
+  });
+})();
+</script>
+</body>
+</html>
