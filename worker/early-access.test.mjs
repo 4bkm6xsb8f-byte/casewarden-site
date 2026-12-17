@@ -1,13 +1,13 @@
 import worker from "./early-access.js";
 
-const ENV = { RESEND_API_KEY:"k", RESEND_AUDIENCE_ID:"aud_1",
+const ENV = { RESEND_API_KEY:"k",
               NOTIFY_TO:"hello@affiantapp.com", NOTIFY_FROM:"Affiant <hello@affiantapp.com>" };
 const ORIGIN = "https://affiantapp.com";
 let calls = [];
 function stubFetch({audience=true, mail=true}={}) {
   globalThis.fetch = async (url, init) => {
     calls.push({ url: String(url), body: JSON.parse(init.body) });
-    const okay = String(url).includes("/audiences/") ? audience : mail;
+    const okay = String(url).endsWith("/contacts") ? audience : mail;
     return new Response(okay ? "{}" : '{"err":1}', { status: okay ? 200 : 422 });
   };
 }
@@ -39,7 +39,7 @@ await t("happy path reaches audience and inbox", async()=>{
   const r = await worker.fetch(post({name:"Dana Reyes",email:"DANA@Example.COM ",state:"Wisconsin",
                                      size:"Just me",now:"spreadsheets",beta:true}),ENV);
   eq(r.status,200,"status"); eq(calls.length,2,"two calls");
-  eq(calls[0].url,"https://api.resend.com/audiences/aud_1/contacts","audience url");
+  eq(calls[0].url,"https://api.resend.com/contacts","contacts url");
   eq(calls[0].body.email,"dana@example.com","email lowercased and trimmed");
   eq(calls[0].body.first_name,"Dana","first name");
   eq(calls[0].body.last_name,"Reyes","last name");

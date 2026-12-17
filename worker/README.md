@@ -2,7 +2,10 @@
 
 `early-access.js` is the endpoint the form on <https://affiantapp.com/> posts to. It adds the
 person to the Resend audience and sends a plain-text copy to the inbox, so a request survives a bad
-key or a renamed audience.
+key or an audience that has been emptied.
+
+Resend now keeps one audience per account, so the contacts endpoint is flat and takes no audience id.
+There is nothing to configure for it beyond the key.
 
 ## Why a Worker on workers.dev rather than a route on the domain
 
@@ -19,10 +22,9 @@ exactly one origin rather than `*`.
     cd worker
     wrangler deploy
 
-Then set the four secrets. These are never committed and never pass through anyone else's hands:
+Then set the three secrets. These are never committed and never pass through anyone else's hands:
 
     wrangler secret put RESEND_API_KEY        # a Resend key with contacts + sending rights
-    wrangler secret put RESEND_AUDIENCE_ID    # the audience the broadcasts address
     wrangler secret put NOTIFY_TO             # hello@affiantapp.com
     wrangler secret put NOTIFY_FROM           # a verified sender on affiantapp.com
 

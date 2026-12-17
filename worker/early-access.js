@@ -11,7 +11,6 @@
  *
  * Secrets (set with `wrangler secret put`, or in the dashboard under Settings > Variables):
  *   RESEND_API_KEY       a Resend key with contacts and sending rights
- *   RESEND_AUDIENCE_ID   the audience the broadcasts address
  *   NOTIFY_TO            where the plain-text copy goes, e.g. hello@affiantapp.com
  *   NOTIFY_FROM          a verified sender on affiantapp.com
  */
@@ -90,7 +89,7 @@ export default {
     let audienceOk = false;
     let audienceNote = "";
     try {
-      const r = await fetch(`https://api.resend.com/audiences/${env.RESEND_AUDIENCE_ID}/contacts`, {
+      const r = await fetch("https://api.resend.com/contacts", {
         method: "POST",
         headers: auth,
         body: JSON.stringify({ email, first_name: firstName, last_name: lastName, unsubscribed: false }),
