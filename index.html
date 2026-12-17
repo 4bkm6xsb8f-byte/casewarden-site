@@ -623,11 +623,15 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       </div>
       <div class="field"><label for="now">What you keep case files in today</label>
         <input id="now" placeholder="e.g. a cloud case manager, spreadsheets, paper"></div>
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+        <label for="company">Company</label>
+        <input id="company" name="company" tabindex="-1" autocomplete="off">
+      </div>
       <label class="check" style="margin:18px 0">
         <input type="checkbox" id="beta" checked>
         <span>I am willing to run a beta build on live work and report what breaks.</span>
       </label>
-      <button class="btn" type="submit" style="width:100%">Prepare My Request</button>
+      <button class="btn" type="submit" id="send" style="width:100%">Request Early Access</button>
       <div id="out" aria-live="polite">
         <pre id="msg"></pre>
         <div class="outa">
@@ -710,23 +714,66 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       msg=document.getElementById('msg'), mailto=document.getElementById('mailto'),
       copy=document.getElementById('copy'), ADDR='hello@affiantapp.com';
   function v(id){ return (document.getElementById(id).value||'').trim(); }
-  f.addEventListener('submit', function(e){
-    e.preventDefault();
-    var name=v('name'), email=v('email');
-    if(!name||!email||email.indexOf('@')<1){
-      msg.textContent='Please add your name and a working email address, then try again.';
-      out.style.display='block'; mailto.style.display='none'; copy.style.display='none'; return;
-    }
-    var body='Name: '+name+'\n'+
-      'Email: '+email+'\n'+
-      'Licensed in: '+(v('state')||'—')+'\n'+
-      'Investigators in the shop: '+v('size')+'\n'+
-      'Case files kept in: '+(v('now')||'—')+'\n'+
-      'Willing to run a beta on live work: '+(document.getElementById('beta').checked?'yes':'no')+'\n';
-    msg.textContent=body; mailto.style.display=''; copy.style.display='';
+  // Where the request is sent. Until this is a real address the form behaves exactly as it did
+  // before: it writes the request out and offers to open it in the visitor's own mail client.
+  var ENDPOINT='';
+  var send=document.getElementById('send');
+
+  /** The request as plain text, which is both what gets posted and what the mail fallback carries. */
+  function fields(){
+    return { name:v('name'), email:v('email'), state:v('state'), size:v('size'), now:v('now'),
+             beta:document.getElementById('beta').checked,
+             company:v('company') };
+  }
+  function asText(d){
+    return 'Name: '+d.name+'\n'+
+      'Email: '+d.email+'\n'+
+      'Licensed in: '+(d.state||'—')+'\n'+
+      'Investigators in the shop: '+d.size+'\n'+
+      'Case files kept in: '+(d.now||'—')+'\n'+
+      'Willing to run a beta on live work: '+(d.beta?'yes':'no')+'\n';
+  }
+  /** Show the request with the two manual ways to send it. Used when posting is off or fails. */
+  function offerMail(body, note){
+    msg.textContent=(note?note+'\n\n':'')+body;
+    mailto.style.display=''; copy.style.display='';
     mailto.href='mailto:'+ADDR+'?subject='+encodeURIComponent('Affiant early access')+
       '&body='+encodeURIComponent(body);
     out.style.display='block'; out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var d=fields();
+    if(!d.name||!d.email||d.email.indexOf('@')<1){
+      msg.textContent='Please add your name and a working email address, then try again.';
+      out.style.display='block'; mailto.style.display='none'; copy.style.display='none'; return;
+    }
+    var body=asText(d);
+
+    if(!ENDPOINT){ offerMail(body); return; }
+
+    send.disabled=true; var label=send.textContent; send.textContent='Sending…';
+    var done=false;
+    // Never leave someone staring at a disabled button because a request hung.
+    var giveUp=setTimeout(function(){ if(!done){ done=true; finish(false); } }, 12000);
+
+    function finish(ok){
+      clearTimeout(giveUp);
+      send.disabled=false; send.textContent=label;
+      if(ok){
+        msg.textContent='Thank you. Your request is in, and you will hear from one person, not a system.';
+        mailto.style.display='none'; copy.style.display='none';
+        out.style.display='block'; out.scrollIntoView({behavior:'smooth',block:'nearest'});
+      } else {
+        offerMail(body, 'That did not go through. Here is your request — send it directly and it will reach the same place.');
+      }
+    }
+
+    fetch(ENDPOINT, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)
+    }).then(function(r){ return r.ok; }, function(){ return false; })
+      .then(function(ok){ if(!done){ done=true; finish(ok); } });
   });
   copy.addEventListener('click', function(){
     var t=msg.textContent;

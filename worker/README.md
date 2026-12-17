@@ -1,0 +1,54 @@
+# Early access intake
+
+`early-access.js` is the endpoint the form on <https://affiantapp.com/> posts to. It adds the
+person to the Resend audience and sends a plain-text copy to the inbox, so a request survives a bad
+key or a renamed audience.
+
+## Why a Worker on workers.dev rather than a route on the domain
+
+The apex `affiantapp.com` is **DNS only** in Cloudflare, not proxied. It has to be: a proxied record
+stops GitHub from issuing the certificate for the Pages site. Cloudflare only runs a Worker route on
+traffic it proxies, so a route on `affiantapp.com/api/*` would never fire. The Worker therefore lives
+on its own `workers.dev` address and the form posts across origins, which is why the Worker allows
+exactly one origin rather than `*`.
+
+## Deploying
+
+    npm i -g wrangler        # once
+    wrangler login           # once, opens a browser
+    cd worker
+    wrangler deploy
+
+Then set the four secrets. These are never committed and never pass through anyone else's hands:
+
+    wrangler secret put RESEND_API_KEY        # a Resend key with contacts + sending rights
+    wrangler secret put RESEND_AUDIENCE_ID    # the audience the broadcasts address
+    wrangler secret put NOTIFY_TO             # hello@affiantapp.com
+    wrangler secret put NOTIFY_FROM           # a verified sender on affiantapp.com
+
+`wrangler deploy` prints the address it published to. Put that address in `index.html` as
+`ENDPOINT` in the form script.
+
+## Checking it
+
+    curl -i -X POST <your worker address> \
+      -H 'Origin: https://affiantapp.com' -H 'Content-Type: application/json' \
+      -d '{"name":"Test Person","email":"you@example.com","state":"Wisconsin","size":"Just me","beta":true}'
+
+A 200 with `{"ok":true}` means the person reached the audience, the inbox, or both. A 502 means
+neither, and the page falls back to opening the request in the visitor's own mail client.
+
+## What it will not do
+
+No analytics, no third parties, no logging of what people type. The honeypot answers 200 rather
+than an error so a bot learns nothing from the difference.
+
+## Tests
+
+    cd worker && npm test
+
+Eleven checks against the Worker's own `fetch`, with Resend stubbed: the preflight, a refused
+method, a refused origin, a bad address, the honeypot calling nothing, the happy path reaching both
+Resend endpoints with a lowercased address and a reply-to, a one-word name, header-forging
+characters being stripped, the audience being down but the inbox still recording it, both being
+down reporting a failure, and an oversized body. No network, no key, nothing to set up.

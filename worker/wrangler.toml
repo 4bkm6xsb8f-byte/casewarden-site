@@ -1,0 +1,6 @@
+name = "affiant-early-access"
+main = "early-access.js"
+compatibility_date = "2026-12-01"
+
+# No routes. The apex is DNS-only in Cloudflare so a route there would never fire; the form posts
+# to the workers.dev address across origins instead.
