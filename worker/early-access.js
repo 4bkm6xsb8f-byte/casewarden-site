@@ -1,8 +1,8 @@
 /**
- * Affiant early access intake.
+ * CaseWarden early access intake.
  *
  * The site is static on GitHub Pages and the apex is deliberately DNS-only in Cloudflare, not
- * proxied, because proxying broke certificate issuance. So a route on affiantapp.com cannot run a
+ * proxied, because proxying broke certificate issuance. So a route on casewardenapp.com cannot run a
  * Worker. This one is deployed on its own workers.dev address and the form posts to it across
  * origins, which is why the CORS allowance below is a single exact origin rather than "*".
  *
@@ -11,11 +11,11 @@
  *
  * Secrets (set with `wrangler secret put`, or in the dashboard under Settings > Variables):
  *   RESEND_API_KEY       a Resend key with contacts and sending rights
- *   NOTIFY_TO            where the plain-text copy goes, e.g. hello@affiantapp.com
- *   NOTIFY_FROM          a verified sender on affiantapp.com
+ *   NOTIFY_TO            where the plain-text copy goes, e.g. hello@casewardenapp.com
+ *   NOTIFY_FROM          a verified sender on casewardenapp.com
  */
 
-const ALLOWED_ORIGIN = "https://affiantapp.com";
+const ALLOWED_ORIGIN = "https://casewardenapp.com";
 const MAX_BODY = 4096;
 
 /** Field lengths a real answer never exceeds. Anything longer is a bot or a paste accident. */
@@ -122,7 +122,7 @@ export default {
           from: env.NOTIFY_FROM,
           to: [env.NOTIFY_TO],
           reply_to: email,
-          subject: `Affiant early access — ${name}`,
+          subject: `CaseWarden early access — ${name}`,
           text: lines,
         }),
       });

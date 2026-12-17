@@ -1,8 +1,8 @@
 import worker from "./early-access.js";
 
 const ENV = { RESEND_API_KEY:"k",
-              NOTIFY_TO:"hello@affiantapp.com", NOTIFY_FROM:"Affiant <hello@affiantapp.com>" };
-const ORIGIN = "https://affiantapp.com";
+              NOTIFY_TO:"hello@casewardenapp.com", NOTIFY_FROM:"CaseWarden <hello@casewardenapp.com>" };
+const ORIGIN = "https://casewardenapp.com";
 let calls = [];
 function stubFetch({audience=true, mail=true}={}) {
   globalThis.fetch = async (url, init) => {

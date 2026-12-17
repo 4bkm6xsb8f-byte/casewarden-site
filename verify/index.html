@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Affiant file verifier</title>
+<title>CaseWarden file verifier</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Check a file against the SHA-256 hash in an Affiant report. Files are hashed in your browser and never leave this computer.">
+<meta name="description" content="Check a file against the SHA-256 hash in a CaseWarden report. Files are hashed in your browser and never leave this computer.">
 <meta name="referrer" content="no-referrer">
 <!-- The page needs no network at all, and this policy has the browser enforce that: no requests, no forms, no outside code. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
@@ -160,12 +160,12 @@
   <div class="band-inner">
     <svg viewBox="322 276 380 472" aria-hidden="true" focusable="false">
       <path fill="#fff" d="M322 340Q432 328 512 276Q592 328 702 340V500C702 624 612 706 512 748C412 706 322 624 322 500Z"/>
-      <circle cx="494" cy="476" r="80" fill="none" stroke="#2638AD" stroke-width="34"/>
-      <path d="M556 538L612 594" stroke="#2638AD" stroke-width="38" stroke-linecap="round"/>
+      <circle cx="512" cy="444" r="76" fill="#2638AD"/>
+      <path d="M478 444 L450 628 L574 628 L546 444 Z" fill="#2638AD"/>
     </svg>
     <div>
-      <h1>Affiant file verifier</h1>
-      <p>Check that a file is identical to the one listed in an Affiant report.</p>
+      <h1>CaseWarden file verifier</h1>
+      <p>Check that a file is identical to the one listed in a CaseWarden report.</p>
     </div>
   </div>
 </header>
@@ -207,7 +207,7 @@
       placeholder="9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  evidence/001-photo.jpg"></textarea>
     <p class="hint" id="paste-note" aria-live="polite"></p>
     <h3 id="h-manifest">Or choose the package's manifest</h3>
-    <p class="hint">An Affiant package has a file named <code>manifest.json</code> that lists every file with its hash. <code>PACKAGE-SHA256.txt</code> and <code>manifest.csv</code> work too. If you chose the whole package folder in step 1, these are picked up for you.</p>
+    <p class="hint">A CaseWarden package has a file named <code>manifest.json</code> that lists every file with its hash. <code>PACKAGE-SHA256.txt</code> and <code>manifest.csv</code> work too. If you chose the whole package folder in step 1, these are picked up for you.</p>
     <div class="row" style="margin-top:10px">
       <button type="button" id="pick-manifest">Choose Manifest File</button>
       <input type="file" id="in-manifest" accept=".json,.txt,.csv,.sha256,application/json,text/plain,text/csv" multiple hidden>
@@ -248,7 +248,7 @@
 </main>
 
 <footer>
-  <p>Affiant file verifier. A single page with no outside code, no tracking and no network requests. It can be saved and opened from a disk.</p>
+  <p>CaseWarden file verifier. A single page with no outside code, no tracking and no network requests. It can be saved and opened from a disk.</p>
 </footer>
 
 <script>
@@ -340,7 +340,7 @@
 
   var HEX64 = /^[0-9a-f]{64}$/i;
 
-  // The manifest.json that Affiant writes into a package: `items` are the evidence files,
+  // The manifest.json that CaseWarden writes into a package: `items` are the evidence files,
   // `documents` the report and logs. Each has `file` (its path in the package) and `sha256`.
   function parseManifest(obj) {
     if (!obj || typeof obj !== 'object' || (!Array.isArray(obj.items) && !Array.isArray(obj.documents))) return null;
@@ -475,7 +475,7 @@
   }
 
   var api = { Sha256: Sha256, parseExpected: parseExpected, parseManifest: parseManifest, judge: judge, notChecked: notChecked };
-  if (typeof globalThis !== 'undefined') globalThis.AffiantVerifier = api;
+  if (typeof globalThis !== 'undefined') globalThis.CaseWardenVerifier = api;
   if (typeof document === 'undefined') return;
 
   /* ---------- The page ---------- */

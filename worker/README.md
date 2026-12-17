@@ -1,6 +1,6 @@
 # Early access intake
 
-`early-access.js` is the endpoint the form on <https://affiantapp.com/> posts to. It adds the
+`early-access.js` is the endpoint the form on <https://casewardenapp.com/> posts to. It adds the
 person to the Resend audience and sends a plain-text copy to the inbox, so a request survives a bad
 key or an audience that has been emptied.
 
@@ -9,9 +9,9 @@ There is nothing to configure for it beyond the key.
 
 ## Why a Worker on workers.dev rather than a route on the domain
 
-The apex `affiantapp.com` is **DNS only** in Cloudflare, not proxied. It has to be: a proxied record
+The apex `casewardenapp.com` is **DNS only** in Cloudflare, not proxied. It has to be: a proxied record
 stops GitHub from issuing the certificate for the Pages site. Cloudflare only runs a Worker route on
-traffic it proxies, so a route on `affiantapp.com/api/*` would never fire. The Worker therefore lives
+traffic it proxies, so a route on `casewardenapp.com/api/*` would never fire. The Worker therefore lives
 on its own `workers.dev` address and the form posts across origins, which is why the Worker allows
 exactly one origin rather than `*`.
 
@@ -25,8 +25,8 @@ exactly one origin rather than `*`.
 Then set the three secrets. These are never committed and never pass through anyone else's hands:
 
     wrangler secret put RESEND_API_KEY        # a Resend key with contacts + sending rights
-    wrangler secret put NOTIFY_TO             # hello@affiantapp.com
-    wrangler secret put NOTIFY_FROM           # a verified sender on affiantapp.com
+    wrangler secret put NOTIFY_TO             # hello@casewardenapp.com
+    wrangler secret put NOTIFY_FROM           # a verified sender on casewardenapp.com
 
 `wrangler deploy` prints the address it published to. Put that address in `index.html` as
 `ENDPOINT` in the form script.
@@ -34,7 +34,7 @@ Then set the three secrets. These are never committed and never pass through any
 ## Checking it
 
     curl -i -X POST <your worker address> \
-      -H 'Origin: https://affiantapp.com' -H 'Content-Type: application/json' \
+      -H 'Origin: https://casewardenapp.com' -H 'Content-Type: application/json' \
       -d '{"name":"Test Person","email":"you@example.com","state":"Wisconsin","size":"Just me","beta":true}'
 
 A 200 with `{"ok":true}` means the person reached the audience, the inbox, or both. A 502 means

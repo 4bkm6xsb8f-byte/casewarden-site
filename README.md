@@ -1,9 +1,12 @@
-> **This site is not published.** GitHub Pages was disabled on 17 December 2026 while the product
-> name is unsettled: `affiantapp.com` and the `github.io` address both return 404. Nothing here was
-> deleted and the DNS is untouched. To put it back: re-enable Pages on `main` at `/` with the CNAME
-> `affiantapp.com`, and confirm the certificate issues before announcing anything.
+> **Renamed, and being put back up.** This site was Affiant until 17 December 2026, when a
+> trademark knockout found a prior application and the product became CaseWarden. Pages was
+> disabled during the rename and is being re-enabled on `casewardenapp.com`. The old domain,
+> `affiantapp.com`, still resolves and is not served from here.
+>
+> The name has had knockout screening only, not a clearance opinion — see
+> `Docs/name-screen-2026-12-17.md` in the app repository, which records what is still open.
 
-# Affiant — marketing site
+# CaseWarden — marketing site
 
 One self-contained page. No build step, no dependencies, no third-party requests at load:
 the typeface is self-hosted in `fonts/` with its OFL licence alongside, the favicon is an
