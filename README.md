@@ -1,7 +1,10 @@
-> **Renamed, and being put back up.** This site was Affiant until 17 December 2026, when a
-> trademark knockout found a prior application and the product became CaseWarden. Pages was
-> disabled during the rename and is being re-enabled on `casewardenapp.com`. The old domain,
-> `affiantapp.com`, still resolves and is not served from here.
+> **Renamed.** This site was Affiant until 17 December 2026, when a trademark knockout found a
+> prior application and the product became CaseWarden. It is live again at
+> <https://casewardenapp.com/> over HTTPS, with `www` and `http` redirecting to it. The old
+> domain, `affiantapp.com`, still resolves and is not served from here.
+>
+> Every record on this zone is **DNS only**, deliberately. Proxying the apex through Cloudflare
+> stops GitHub from issuing a certificate; that cost an hour to diagnose under the old name.
 >
 > The name has had knockout screening only, not a clearance opinion — see
 > `Docs/name-screen-2026-12-17.md` in the app repository, which records what is still open.
