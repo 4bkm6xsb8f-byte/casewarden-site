@@ -28,6 +28,16 @@ that is not on that scale.
 `img/` holds four product screenshots captured from the real app. Regenerate them when the
 interface changes: three Mac views at 624x390 and one phone view at 506x1100.
 
+**The three Mac captures are stale.** `mac-timeline.jpg`, `mac-report.jpg` and `mac-billing.jpg`
+were taken under the Affiant name and still show it in the sidebar and window title. `phone.jpg`
+was recaptured on 17 December 2026 and is correct. Recapturing the Mac three needs the app driven
+with the screen unlocked, because it cannot open its encrypted store while the Keychain is sealed.
+
+`img/social-card.png` is not a screenshot and is not captured: it is drawn by
+`Scripts/make-social-card.swift` in the app repository. It is what link previews show, and it is
+drawn rather than captured precisely so it cannot go stale behind a rename the way the three above
+did.
+
 ## verify/
 
 `verify/index.html` is a copy. The original lives in the app repository at
