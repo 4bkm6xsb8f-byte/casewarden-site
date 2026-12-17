@@ -1,4 +1,4 @@
-name = "affiant-early-access"
+name = "casewarden-early-access"
 main = "early-access.js"
 compatibility_date = "2026-12-01"
 
