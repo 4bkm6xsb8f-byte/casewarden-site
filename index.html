@@ -54,8 +54,8 @@
   /* Type scale. Six steps, four for text and two for display. Nothing off-scale:
      if a size is not here, it does not belong on the page. The former caption, sub,
      feature and figure steps are aliased onto the six so no rule goes off-scale. */
-  --t-small:14px; --t-body:17px; --t-lead:19px; --t-card:24px;
-  --t-section:clamp(30px,4.4vw,42px); --t-hero:clamp(38px,6.6vw,62px);
+  --t-small:13px; --t-body:15px; --t-lead:17px; --t-card:21px;
+  --t-section:clamp(26px,3.6vw,34px); --t-hero:clamp(32px,5.2vw,48px);
   --t-caption:var(--t-small); --t-sub:var(--t-lead);
   --t-feature:var(--t-card); --t-figure:var(--t-hero);
   --sans:"Inter","Helvetica Neue",Arial,sans-serif;
@@ -105,7 +105,7 @@ img{max-width:100%; height:auto; display:block}
 .nav .w{display:flex; align-items:center; height:60px; gap:26px}
 .lock{display:flex; align-items:center; gap:10px; color:var(--ink); font-weight:600; font-size:var(--t-card); letter-spacing:-0.02em}
 .lock:hover{text-decoration:none}
-.lock svg{width:26px; height:30px; flex:none}
+.lock svg{width:29px; height:33px; flex:none}
 .nav .links{margin-left:auto; display:flex; align-items:center; gap:26px}
 .nav .links a{font-size:var(--t-small); color:var(--ink); opacity:.85; font-weight:400; letter-spacing:0}
 .nav .links a:hover{opacity:1; text-decoration:none}
@@ -252,8 +252,9 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
 @media (max-width:760px){ .fcols{grid-template-columns:repeat(2,1fr)} }
 .fcols h3{font-size:var(--t-caption); font-weight:600; color:var(--ink); margin:0 0 9px; line-height:1.5; letter-spacing:-0.012em}
 .fcols a{display:block; color:var(--ink-muted); margin-bottom:7px; font-size:var(--t-caption)}
-.fbot{border-top:1px solid var(--line); padding-top:18px; display:flex; flex-wrap:wrap; gap:14px; align-items:center}
-.fbot .right{margin-left:auto}
+.fbot{border-top:1px solid var(--line); padding-top:18px; display:flex; flex-wrap:wrap; gap:14px 28px; align-items:flex-start; justify-content:space-between}
+.fbot .right{margin-left:auto; text-align:right}
+@media (max-width:620px){ .fbot{flex-direction:column} .fbot .right{margin-left:0; text-align:left} }
 </style>
 </head>
 <body>
@@ -410,6 +411,13 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
 <span class="k">CHECKED</span>   2026-11-22 16:40:13 UTC  <span class="ok">▪ matches</span></div>
 
     <p class="body n" style="margin-top:28px; font-size:var(--t-body)">
+      When the package goes to a law firm it can carry <b>Bates numbers</b>. Every page gets its own,
+      running on from the last number you issued, with a Bates log listing what went where. Stamped
+      copies of the PDFs are written <i>alongside</i> the originals rather than over them: stamping a
+      page changes its bytes, and the original has to keep the hash it was certified under.
+    </p>
+
+    <p class="body n" style="margin-top:20px; font-size:var(--t-body)">
       A SHA-256 hash shows that a file has not changed since it was taken into the evidence locker.
       It does not show who created the content, that the content is accurate, or that it was
       lawfully obtained. CaseWarden is a record-keeping tool, and it says so in the package it
