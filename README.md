@@ -1,3 +1,8 @@
+> **This site is not published.** GitHub Pages was disabled on 17 December 2026 while the product
+> name is unsettled: `affiantapp.com` and the `github.io` address both return 404. Nothing here was
+> deleted and the DNS is untouched. To put it back: re-enable Pages on `main` at `/` with the CNAME
+> `affiantapp.com`, and confirm the certificate issues before announcing anything.
+
 # Affiant — marketing site
 
 One self-contained page. No build step, no dependencies, no third-party requests at load:
