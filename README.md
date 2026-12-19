@@ -25,17 +25,28 @@ that is not on that scale.
 
 ## Screenshots
 
-`img/` holds four product screenshots captured from the real app. Regenerate them when the
-interface changes: three Mac views at 624x390 and one phone view at 506x1100.
+`img/` holds four product screenshots captured from the real app, all recaptured on 18 December
+2026 under the CaseWarden name. They are stored at twice their display size so they stay sharp on
+a retina screen: three Mac views at 1248x780 for a 624px slot, and one phone view at 1012x2200 for
+a 506px slot.
 
-**The three Mac captures are stale.** `mac-timeline.jpg`, `mac-report.jpg` and `mac-billing.jpg`
-were taken under the Affiant name and still show it in the sidebar and window title. `phone.jpg`
-was recaptured on 17 December 2026 and is correct. Recapturing the Mac three needs the app driven
-with the screen unlocked, because it cannot open its encrypted store while the Keychain is sealed.
+To regenerate them, run the Mac app against a throwaway store and a throwaway Keychain service:
 
-`img/social-card.png` is not a screenshot and is not captured: it is drawn by
+    open -n dist/CaseWarden.app \
+      --env CASEWARDEN_STORE_DIR=/tmp/cw-shots \
+      --env CASEWARDEN_KEYCHAIN_SERVICE=studio.fhdevelopment.casewarden.shots \
+      --env CASEWARDEN_NO_LOCK=1 --env CASEWARDEN_SEED_DEMO=1 \
+      --env CASEWARDEN_OPEN_FIRST_CASE=1 --env CASEWARDEN_SECTION=timeline
+
+The separate Keychain service is the part that is not obvious. With the default service the app
+hangs at launch with no window and an empty store whenever a real store already exists on the
+machine: it is blocked reading a Keychain item whose access control belongs to a differently-signed
+build, and nothing is printed. Point it at an unused service name and it starts clean. The phone
+view comes from `xcrun simctl io <udid> screenshot` with the status bar overridden to 9:41.
+
+`img/social-card.jpg` is not a screenshot and is not captured: it is drawn by
 `Scripts/make-social-card.swift` in the app repository. It is what link previews show, and it is
-drawn rather than captured precisely so it cannot go stale behind a rename the way the three above
+drawn rather than captured precisely so it cannot go stale behind a rename the way the Mac three
 did.
 
 ## verify/
