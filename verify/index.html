@@ -207,7 +207,7 @@
       placeholder="9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  evidence/001-photo.jpg"></textarea>
     <p class="hint" id="paste-note" aria-live="polite"></p>
     <h3 id="h-manifest">Or choose the package's manifest</h3>
-    <p class="hint">A CaseWarden package has a file named <code>manifest.json</code> that lists every file with its hash. <code>PACKAGE-SHA256.txt</code> and <code>manifest.csv</code> work too. If you chose the whole package folder in step 1, these are picked up for you.</p>
+    <p class="hint">A CaseWarden package has a file named <code>manifest.json</code> that lists every file with its hash. <code>PACKAGE-SHA256.txt</code> and <code>manifest.csv</code> work too. If you chose the whole package folder in step 1, <code>manifest.json</code> and <code>PACKAGE-SHA256.txt</code> are picked up for you; choose <code>manifest.csv</code> by hand.</p>
     <div class="row" style="margin-top:10px">
       <button type="button" id="pick-manifest">Choose Manifest File</button>
       <input type="file" id="in-manifest" accept=".json,.txt,.csv,.sha256,application/json,text/plain,text/csv" multiple hidden>
