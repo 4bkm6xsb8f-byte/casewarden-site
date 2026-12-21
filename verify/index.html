@@ -347,10 +347,19 @@
     var entries = [];
     (Array.isArray(obj.items) ? obj.items : []).concat(Array.isArray(obj.documents) ? obj.documents : []).forEach(function (it) {
       if (it && typeof it.sha256 === 'string' && HEX64.test(it.sha256.trim())) {
+        // Provenance, where the package records it. A hash says a file has not changed; it cannot
+        // say what the file was a copy of. Packages made before this was recorded carry no origin,
+        // and an absent origin means the question was never asked - not that the answer was yes.
+        var o = it.origin && typeof it.origin === 'object' ? it.origin : null;
         entries.push({
           hash: it.sha256.trim().toLowerCase(),
           name: typeof it.file === 'string' ? it.file : '',
-          alt: typeof it.originalName === 'string' ? it.originalName : ''
+          alt: typeof it.originalName === 'string' ? it.originalName : '',
+          origin: o ? {
+            method: typeof o.method === 'string' ? o.method : '',
+            verified: typeof o.verified === 'boolean' ? o.verified : null,
+            statement: typeof o.statement === 'string' ? o.statement : ''
+          } : null
         });
       }
     });
@@ -449,12 +458,12 @@
 
     if (candidates.length) {
       var hit = candidates.filter(function (e) { return e.hash === hash; })[0];
-      if (hit) return { state: 'match', detail: 'Identical to the file listed as ' + (hit.name || hit.alt) + '.', expected: hit.hash };
+      if (hit) return { state: 'match', detail: 'Identical to the file listed as ' + (hit.name || hit.alt) + '.', expected: hit.hash, origin: hit.origin || null };
       return { state: 'nomatch', detail: 'This file differs from the one listed as ' + (candidates[0].name || candidates[0].alt) + '.', expected: candidates[0].hash };
     }
     if (same.length) {
       var listed = same[0].name || same[0].alt;
-      return { state: 'match', detail: listed ? 'Identical to the file listed as ' + listed + '. Only the name is different.' : 'Identical to the file that was hashed.', expected: hash };
+      return { state: 'match', detail: listed ? 'Identical to the file listed as ' + listed + '. Only the name is different.' : 'Identical to the file that was hashed.', expected: hash, origin: same[0].origin || null };
     }
     if (named.length === expected.length) {
       return { state: 'unlisted', detail: 'This file is not in the list by name, and its hash is not in the list either, so there is nothing to compare it with.' };
@@ -635,6 +644,22 @@
     dl.appendChild(dd);
   }
 
+  // What the package says about where a matched file came from, when that needs saying.
+  //
+  // Deliberately silent when the package records the file as a true copy, and when it records
+  // nothing at all: an older package is not evidence of a problem, and saying so on every row would
+  // train people to ignore the line that matters.
+  function originNote(verdict) {
+    if (verdict.state !== 'match' || !verdict.origin) return '';
+    var o = verdict.origin;
+    if (o.verified === true) return '';
+    if (o.verified === false) {
+      return 'The package records this file as a copy produced on the way in, not as the original it came from. '
+        + (o.statement || 'See the certification for what may be said about it.');
+    }
+    return '';
+  }
+
   function render() {
     renderLists();
     var expected = expectedNow();
@@ -660,6 +685,11 @@
       top.appendChild(el('span', 'fsize', sizeText(item.file.size)));
       li.appendChild(top);
       if (verdict.detail) li.appendChild(el('p', 'detail', verdict.detail));
+      // A match means this file is identical to the one the package lists. It does not say what the
+      // listed file was itself a copy of, and for some items the package says plainly that it was
+      // not a copy of an original. Showing that here is the whole point of recording it.
+      var note = originNote(verdict);
+      if (note) li.appendChild(el('p', 'detail origin', note));
       if (item.hash) {
         var dl = el('dl', 'hashes');
         hashRow(dl, 'SHA-256 of this file', item.hash, true);
