@@ -19,7 +19,7 @@ Served by GitHub Pages from `main`.
 
 ## Editing
 
-`index.html` is the whole site. Type sizes come from the ten-step scale declared at the top
+`index.html` is the whole site. Type sizes come from the six-step scale declared at the top
 of its `<style>` block — six text steps and four display steps. Nothing should use a size
 that is not on that scale.
 
