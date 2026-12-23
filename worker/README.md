@@ -7,6 +7,17 @@ key or an audience that has been emptied.
 Resend now keeps one audience per account, so the contacts endpoint is flat and takes no audience id.
 There is nothing to configure for it beyond the key.
 
+Re-checked against Resend's API reference on 23 December 2026, because Resend has since renamed
+Audiences to Segments and that could have moved the endpoint. It has not: `POST
+https://api.resend.com/contacts` is still flat, `email` is still the only required field, and segments
+are an optional array in the body. **No change needed here.** Recorded so the question is not
+reopened from the rename alone.
+
+Note the key permission this requires. The Worker calls `/contacts` as well as `/emails`, and a Resend
+**Sending access** key cannot touch contacts -- it can only send. So the key has to be **Full access**,
+which can create, delete and update anything on the account. That is a real cost and there is no
+narrower option for what this does; it is the reason the key lives in Worker secrets and nowhere else.
+
 ## Why a Worker on workers.dev rather than a route on the domain
 
 The apex `casewardenapp.com` is **DNS only** in Cloudflare, not proxied. It has to be: a proxied record
