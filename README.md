@@ -54,3 +54,23 @@ did.
 `verify/index.html` is a copy. The original lives in the app repository at
 `Docs/verifier/index.html`, next to the code that writes the hashes it checks. Edit it there and
 copy it across; a change made here would be silently overwritten by the next copy.
+
+## The verifier exists in three places
+
+`verify/index.html` here is a **copy**. The original is
+`Sources/CaseWardenCore/Resources/verify.html` in the app repository, where it is compiled into the
+app and shipped inside every export package. There is also a copy at `Docs/verifier/index.html` in
+that repository, and a test there (`testShippedVerifierMatchesTheOneInDocs`) compares those two.
+
+Nothing compares either of them to **this** copy, because it lives in a different repository. That is
+how it drifted: on 24 December the app's verifier gained a step for checking a time anchor, both
+copies in the app repository moved together, and this one did not — so for a day the published
+verifier could not check a package the app had just learned to produce.
+
+When the app's verifier changes, copy it here in the same sitting:
+
+    cp ../CaseWarden/Sources/CaseWardenCore/Resources/verify.html verify/index.html
+
+and check that the page's script still parses before committing:
+
+    node --check <(python3 -c "import re,sys; print(re.search(r'<script>(.*)</script>', open('verify/index.html').read(), re.S).group(1))")

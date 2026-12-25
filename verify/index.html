@@ -242,6 +242,22 @@
     <div class="missing" id="missing" hidden></div>
   </section>
 
+  <section class="card" aria-labelledby="h-anchor">
+    <h2 id="h-anchor"><span class="n" aria-hidden="true">4</span>Check the time anchor (optional)</h2>
+    <p>If the package has an <code>anchor</code> folder, its evidence was included in a hash tree whose
+       root was sent to a timestamp authority. This step recomputes that root from a file you already
+       checked above, which shows the file was part of what was submitted.</p>
+    <div class="row">
+      <button type="button" id="pick-proofs">Choose inclusion-proofs.csv</button>
+      <input type="file" id="in-proofs" accept=".csv,text/csv" hidden>
+      <button type="button" id="pick-token">Choose token.tsr</button>
+      <input type="file" id="in-token" accept=".tsr,application/timestamp-reply,application/octet-stream" hidden>
+    </div>
+    <p class="hint" id="anchor-note" aria-live="polite">Check some files first, then choose the proof file.</p>
+    <ul id="anchor-results" aria-label="Items checked against the anchored root"></ul>
+    <div class="missing" id="token-info" hidden></div>
+  </section>
+
   <section class="card" aria-labelledby="h-means">
     <h2 id="h-means">What a match means</h2>
     <ul class="plain">
@@ -249,6 +265,13 @@
       <li>It says nothing about who made the file, how it was obtained, or whether its content is true.</li>
       <li><strong>Does not match</strong> shows that the file differs from the one that was hashed, even if by a single byte. Opening and saving a file again, or sending a photo through a messaging app, is enough to change it.</li>
       <li>The check is only as good as the hash you compare against. Take it from the report or from the person who sent it, not from a note that came along with a changed file.</li>
+    </ul>
+    <h3>And what the time anchor means</h3>
+    <ul class="plain">
+      <li><strong>In the anchored tree</strong> shows that the file was part of what was submitted to the timestamp authority. This page works that out itself, from the file and the sibling hashes.</li>
+      <li>The time shown from <code>token.tsr</code> is <strong>read, not verified</strong>. This page does not check the authority's signature, which needs its certificate chain and a decision about whether to trust it. Treat the time as a claim until it is checked with the command shown in the package's <code>anchor/README.txt</code>.</li>
+      <li>A token puts an upper bound on when the data existed. It places no lower bound, says nothing about who held the file or how it was obtained, and cannot identify who asked for it.</li>
+      <li>No rule of evidence requires a time anchor. The file hashes above are what Federal Rule of Evidence 902(14) turns on.</li>
     </ul>
   </section>
 
@@ -503,6 +526,63 @@
   if (typeof globalThis !== 'undefined') globalThis.CaseWardenVerifier = api;
   if (typeof document === 'undefined') return;
 
+  /* ---------- The time anchor ----------
+     A leaf is SHA-256( 0x00 || salt || file_sha256 ) and a node is SHA-256( 0x01 || left || right ).
+     The two prefixes keep the leaf and node spaces disjoint, so a pair of leaves cannot be passed off
+     as an internal node to forge a path for something that was never submitted.
+
+     The token is parsed for its time and nothing more. Checking the signature needs the authority's
+     chain and a trust decision, so this page states what it read and says plainly that it read it. */
+
+  function concatBytes(parts) {
+    var total = 0, i;
+    for (i = 0; i < parts.length; i++) total += parts[i].length;
+    var out = new Uint8Array(total), at = 0;
+    for (i = 0; i < parts.length; i++) { out.set(parts[i], at); at += parts[i].length; }
+    return out;
+  }
+
+  function bytesFromHex(hex) {
+    if (typeof hex !== 'string' || hex.length % 2 !== 0 || !/^[0-9a-f]*$/i.test(hex)) return null;
+    var out = new Uint8Array(hex.length / 2);
+    for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+
+  /* Reads a GeneralizedTime out of the token's TSTInfo.
+
+     Located through the id-ct-TSTInfo content type rather than by scanning for the first thing that
+     looks like a date: a token carries the authority's certificate, whose validity dates would be
+     found first by a scan and reported as the timestamp. */
+  function readTokenTime(bytes) {
+    var TST_OID = [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x10, 0x01, 0x04];
+    var i, j, ok;
+    for (i = 0; i + TST_OID.length < bytes.length; i++) {
+      if (bytes[i] !== 0x06 || bytes[i + 1] !== TST_OID.length) continue;
+      ok = true;
+      for (j = 0; j < TST_OID.length; j++) if (bytes[i + 2 + j] !== TST_OID[j]) { ok = false; break; }
+      if (!ok) continue;
+      // The first GeneralizedTime after the content type is the genTime of this TSTInfo.
+      for (j = i; j < bytes.length - 2 && j < i + 4096; j++) {
+        if (bytes[j] === 0x18) {
+          var len = bytes[j + 1];
+          if (len < 13 || len > 24 || j + 2 + len > bytes.length) continue;
+          var text = '';
+          for (var k = 0; k < len; k++) text += String.fromCharCode(bytes[j + 2 + k]);
+          if (!/^\d{14}(\.\d+)?Z$/.test(text)) continue;
+          return text;
+        }
+      }
+    }
+    return null;
+  }
+
+  function prettyTokenTime(text) {
+    var m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(text);
+    if (!m) return text;
+    return m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5] + ':' + m[6] + ' UTC';
+  }
+
   /* ---------- The page ---------- */
 
   var WHOLE_FILE_LIMIT = 256 * 1024 * 1024;   // above this, read in pieces instead of all at once
@@ -579,6 +659,8 @@
         try { item.hash = await hashFile(item); }
         catch (e) { item.error = 'The browser could not read this file. It may be too large for its memory, or it may have moved. Try the command line, shown below.'; }
         render();
+        // A file finishing in step 1 can complete a path in step 4, so that view is refreshed too.
+        if (proofRows.length) renderAnchor();
       }
     } finally { running = false; }
   }
@@ -752,6 +834,145 @@
 
   $('pick-files').addEventListener('click', function () { $('in-files').click(); });
   $('pick-folder').addEventListener('click', function () { $('in-folder').click(); });
+  /* ---------- The anchor step ---------- */
+
+  var proofRows = [];   // { evidence_id, file, salt, sibling, right }
+
+  async function sha256Bytes(bytes) {
+    if (subtle) {
+      try { return new Uint8Array(await subtle.digest('SHA-256', bytes)); }
+      catch (e) { /* fall through to the page's own implementation */ }
+    }
+    var sha = new Sha256();
+    sha.update(bytes);
+    return bytesFromHex(sha.hex());
+  }
+
+  async function rootFromProof(fileHashHex, salt, steps) {
+    var digest = bytesFromHex(fileHashHex);
+    if (!digest || !salt) return null;
+    var node = await sha256Bytes(concatBytes([new Uint8Array([0x00]), salt, digest]));
+    for (var i = 0; i < steps.length; i++) {
+      var sib = steps[i].sibling;
+      node = steps[i].right
+        ? await sha256Bytes(concatBytes([new Uint8Array([0x01]), node, sib]))
+        : await sha256Bytes(concatBytes([new Uint8Array([0x01]), sib, node]));
+    }
+    return toHex(node);
+  }
+
+  function parseProofCSV(text) {
+    var lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+    if (!lines.length) return [];
+    var head = lines[0].toLowerCase().split(',').map(function (h) { return h.replace(/^"|"$/g, '').trim(); });
+    var idAt = head.indexOf('evidence_id'), fileAt = head.indexOf('file');
+    var saltAt = head.indexOf('leaf_salt_hex'), sibAt = head.indexOf('sibling_hex'), sideAt = head.indexOf('sibling_side');
+    if (idAt < 0 || saltAt < 0 || sibAt < 0 || sideAt < 0) return [];
+    var out = [];
+    for (var i = 1; i < lines.length; i++) {
+      var c = lines[i].split(',').map(function (x) { return x.replace(/^"|"$/g, '').trim(); });
+      var salt = bytesFromHex(c[saltAt] || ''), sib = bytesFromHex(c[sibAt] || '');
+      if (!salt || !sib) continue;
+      out.push({ id: c[idAt], file: fileAt >= 0 ? c[fileAt] : '', salt: salt, sibling: sib,
+                 right: (c[sideAt] || '').toLowerCase() === 'right' });
+    }
+    return out;
+  }
+
+  async function renderAnchor() {
+    var list = $('anchor-results'), note = $('anchor-note');
+    list.textContent = '';
+    if (!proofRows.length) { note.textContent = 'Check some files first, then choose the proof file.'; return; }
+
+    // Group the rows into one path per item, keeping the order they appear in.
+    var order = [], byItem = {};
+    proofRows.forEach(function (r) {
+      if (!byItem[r.id]) { byItem[r.id] = { id: r.id, file: r.file, salt: r.salt, steps: [] }; order.push(r.id); }
+      byItem[r.id].steps.push({ sibling: r.sibling, right: r.right });
+    });
+
+    var checked = 0, roots = {};
+    for (var n = 0; n < order.length; n++) {
+      var item = byItem[order[n]];
+      // Matched on the file's name in the package, then on anything already hashed with that name.
+      var hashed = files.filter(function (f) {
+        return f.hash && (f.path === item.file || base(f.path) === base(item.file || ''));
+      })[0];
+      var li = el('li');
+      var name = el('span', 'path', item.file || item.id);
+      if (!hashed) {
+        li.appendChild(badge('unlisted', 'Not checked here'));
+        li.appendChild(name);
+        li.appendChild(el('span', 'hint', 'Choose this file in step 1 to check it against the anchored root.'));
+      } else {
+        var root = await rootFromProof(hashed.hash, item.salt, item.steps);
+        roots[root] = (roots[root] || 0) + 1;
+        checked++;
+        li.appendChild(badge(root ? 'match' : 'error', root ? 'In the anchored tree' : 'Could not compute'));
+        li.appendChild(name);
+        if (root) li.appendChild(el('code', null, root));
+      }
+      list.appendChild(li);
+    }
+
+    var distinct = Object.keys(roots);
+    if (!checked) {
+      note.textContent = 'None of the items in this proof file have been checked here yet. Choose them in step 1.';
+    } else if (distinct.length === 1) {
+      note.textContent = checked + (checked === 1 ? ' item was' : ' items were') +
+        ' part of the submitted tree. They all rebuild the same root, shown above. Compare it with the root named in anchor/README.txt.';
+    } else {
+      // Different roots from one proof file means the file, the evidence, or the proof has changed.
+      note.textContent = 'These items do not rebuild a single root (' + distinct.length +
+        ' different results). That means a file, a salt or a sibling hash does not match what was submitted. Treat this as a failed check.';
+    }
+  }
+
+  $('pick-proofs').addEventListener('click', function () { $('in-proofs').click(); });
+  $('in-proofs').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      proofRows = parseProofCSV(String(reader.result || ''));
+      if (!proofRows.length) {
+        $('anchor-note').textContent = 'That file does not look like an inclusion-proofs.csv from a CaseWarden package.';
+        $('anchor-results').textContent = '';
+        return;
+      }
+      renderAnchor();
+    };
+    reader.onerror = function () { $('anchor-note').textContent = 'The browser could not read that file.'; };
+    reader.readAsText(file);
+  });
+
+  $('pick-token').addEventListener('click', function () { $('in-token').click(); });
+  $('in-token').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var box = $('token-info');
+      box.textContent = '';
+      box.hidden = false;
+      var text = readTokenTime(new Uint8Array(reader.result));
+      if (!text) {
+        box.appendChild(el('p', null, 'No timestamp could be read from that file. It may not be a timestamp reply, or it may be a rejection rather than a token.'));
+        return;
+      }
+      var head = el('p');
+      head.appendChild(el('strong', null, 'Time in the token: '));
+      head.appendChild(el('span', null, prettyTokenTime(text)));
+      box.appendChild(head);
+      // Said every time the time is shown, not once in the small print.
+      box.appendChild(el('p', 'hint', 'This time was read from the file, not verified. This page does not check the authority\u2019s signature, which needs its certificate chain and a decision about whether to trust it. The command to verify it is in the package\u2019s anchor/README.txt.'));
+    };
+    reader.onerror = function () { $('anchor-note').textContent = 'The browser could not read that file.'; };
+    reader.readAsArrayBuffer(file);
+  });
+
   $('pick-manifest').addEventListener('click', function () { $('in-manifest').click(); });
   $('in-files').addEventListener('change', function () { addFiles(fromInput(this)); });
   $('in-folder').addEventListener('change', function () { addFiles(fromInput(this)); });
