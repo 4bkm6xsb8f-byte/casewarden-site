@@ -868,14 +868,24 @@
     var head = lines[0].toLowerCase().split(',').map(function (h) { return h.replace(/^"|"$/g, '').trim(); });
     var idAt = head.indexOf('evidence_id'), fileAt = head.indexOf('file');
     var saltAt = head.indexOf('leaf_salt_hex'), sibAt = head.indexOf('sibling_hex'), sideAt = head.indexOf('sibling_side');
+    // Added when packages began carrying every anchor rather than only the most recent. Older
+    // packages do not have these columns, and still read correctly without them.
+    var anchorAt = head.indexOf('anchor_id'), whenAt = head.indexOf('attested_at');
     if (idAt < 0 || saltAt < 0 || sibAt < 0 || sideAt < 0) return [];
     var out = [];
     for (var i = 1; i < lines.length; i++) {
       var c = lines[i].split(',').map(function (x) { return x.replace(/^"|"$/g, '').trim(); });
-      var salt = bytesFromHex(c[saltAt] || ''), sib = bytesFromHex(c[sibAt] || '');
-      if (!salt || !sib) continue;
+      var salt = bytesFromHex(c[saltAt] || '');
+      if (!salt) continue;
+      // An empty sibling is not a malformed row. A tree with one leaf has no siblings at all, and
+      // the leaf is the root; dropping the row would show that item as absent from its own tree.
+      var sibHex = c[sibAt] || '';
+      var sib = sibHex ? bytesFromHex(sibHex) : null;
+      if (sibHex && !sib) continue;
       out.push({ id: c[idAt], file: fileAt >= 0 ? c[fileAt] : '', salt: salt, sibling: sib,
-                 right: (c[sideAt] || '').toLowerCase() === 'right' });
+                 right: (c[sideAt] || '').toLowerCase() === 'right',
+                 anchor: anchorAt >= 0 ? (c[anchorAt] || '') : '',
+                 when: whenAt >= 0 ? (c[whenAt] || '') : '' });
     }
     return out;
   }
@@ -888,11 +898,14 @@
     // Group the rows into one path per item, keeping the order they appear in.
     var order = [], byItem = {};
     proofRows.forEach(function (r) {
-      if (!byItem[r.id]) { byItem[r.id] = { id: r.id, file: r.file, salt: r.salt, steps: [] }; order.push(r.id); }
-      byItem[r.id].steps.push({ sibling: r.sibling, right: r.right });
+      if (!byItem[r.id]) {
+        byItem[r.id] = { id: r.id, file: r.file, salt: r.salt, steps: [], anchor: r.anchor, when: r.when };
+        order.push(r.id);
+      }
+      if (r.sibling) byItem[r.id].steps.push({ sibling: r.sibling, right: r.right });
     });
 
-    var checked = 0, roots = {};
+    var checked = 0, roots = {}, byAnchor = {};
     for (var n = 0; n < order.length; n++) {
       var item = byItem[order[n]];
       // Matched on the file's name in the package, then on anything already hashed with that name.
@@ -908,24 +921,41 @@
       } else {
         var root = await rootFromProof(hashed.hash, item.salt, item.steps);
         roots[root] = (roots[root] || 0) + 1;
+        // Items proved against different anchors rebuild different roots, and that is correct:
+        // each is proved against the earliest tree that covered it. Only a disagreement *within*
+        // one anchor is a failure, so the tally is kept per anchor.
+        var key = item.anchor || '';
+        if (!byAnchor[key]) byAnchor[key] = { roots: {}, n: 0, when: item.when };
+        byAnchor[key].roots[root] = (byAnchor[key].roots[root] || 0) + 1;
+        byAnchor[key].n++;
         checked++;
         li.appendChild(badge(root ? 'match' : 'error', root ? 'In the anchored tree' : 'Could not compute'));
         li.appendChild(name);
         if (root) li.appendChild(el('code', null, root));
+        // The earlier date is the point of anchoring on a cadence, so it is shown per item rather
+        // than left for the reader to look up in anchors.csv.
+        if (root && item.when) li.appendChild(el('span', 'hint', 'Attested ' + item.when));
       }
       list.appendChild(li);
     }
 
-    var distinct = Object.keys(roots);
+    var anchorKeys = Object.keys(byAnchor);
+    // A split inside one anchor is a real failure. A split across anchors is the expected shape of
+    // a package that was anchored more than once, and reporting it as a failure would hand the
+    // recipient a false alarm about an intact package.
+    var split = anchorKeys.filter(function (k) { return Object.keys(byAnchor[k].roots).length > 1; });
     if (!checked) {
       note.textContent = 'None of the items in this proof file have been checked here yet. Choose them in step 1.';
-    } else if (distinct.length === 1) {
+    } else if (split.length) {
+      note.textContent = 'Items proved against the same anchor do not rebuild a single root. That means a file, ' +
+        'a salt or a sibling hash does not match what was submitted. Treat this as a failed check.';
+    } else if (anchorKeys.length <= 1) {
       note.textContent = checked + (checked === 1 ? ' item was' : ' items were') +
         ' part of the submitted tree. They all rebuild the same root, shown above. Compare it with the root named in anchor/README.txt.';
     } else {
-      // Different roots from one proof file means the file, the evidence, or the proof has changed.
-      note.textContent = 'These items do not rebuild a single root (' + distinct.length +
-        ' different results). That means a file, a salt or a sibling hash does not match what was submitted. Treat this as a failed check.';
+      note.textContent = checked + ' items were part of ' + anchorKeys.length + ' submitted trees, each rebuilding ' +
+        'the root its own anchor attests. Different roots here are expected: every item is proved against the ' +
+        'earliest anchor that covered it, so the dates differ. Compare each root with anchor/anchors.csv.';
     }
   }
 
