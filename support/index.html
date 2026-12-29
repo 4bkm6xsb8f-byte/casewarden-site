@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CaseWarden support</title>
+<link rel="canonical" href="https://casewardenapp.com/support/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CaseWarden">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://casewardenapp.com/support/">
+<meta property="og:title" content="CaseWarden support">
+<meta property="og:description" content="How to get help with CaseWarden, and answers to the questions that come up most.">
+<meta property="og:image" content="https://casewardenapp.com/img/social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CaseWarden">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CaseWarden support">
+<meta name="twitter:description" content="How to get help with CaseWarden, and answers to the questions that come up most.">
+<meta name="twitter:image" content="https://casewardenapp.com/img/social-card.jpg">
+<meta name="twitter:image:alt" content="CaseWarden">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How to get help with CaseWarden: what to include in a report, what happens to your data, and what to do if you lose your recovery key.">
+<meta name="referrer" content="no-referrer">
+<!-- Static page. No scripts, no forms, no outside requests; the browser enforces it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'self' https://casewardenapp.com; base-uri 'none'; form-action 'none'">
+<style>
+  @font-face{
+    font-family:'Inter';
+    font-style:normal;
+    font-display:swap;
+    font-weight:100 900;
+    src:url(../fonts/inter-latin.woff2) format('woff2-variations');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  :root{
+    color-scheme: light dark;
+    --brand:#405CED; --brand-deep:#1A2675; --brand-ink:#2638AD; --brand-tint:#ECEFFE;
+    --paper:#FFFFFF; --mist:#F4F5F9; --line:#E3E6EE;
+    --ink:#111827; --ink-muted:#5B6475;
+    --attention:#B45309;
+    --t-small:13px; --t-body:15px; --t-lead:17px; --t-card:21px;
+    --t-section:clamp(26px,3.6vw,34px); --t-hero:clamp(32px,5.2vw,48px);
+    --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --wn:692px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --brand:#7C91FF; --brand-ink:#B9C4FF; --brand-tint:#1D2446;
+      --paper:#000000; --mist:#15171C; --line:#2C303B;
+      --ink:#F3F4F8; --ink-muted:#A3ABBD;
+      --attention:#FBBF24;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:var(--t-body)/1.6 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .band{background:var(--brand-deep); color:#fff; padding:28px 20px}
+  .band-inner{max-width:var(--wn); margin:0 auto; display:flex; gap:16px; align-items:center}
+  .band-inner svg{width:38px; height:47px; flex:none}
+  .band h1{margin:0; font-size:var(--t-card); font-weight:650; letter-spacing:-0.01em}
+  .band p{margin:4px 0 0; font-size:var(--t-small); color:#C9D1FF}
+  main{max-width:var(--wn); margin:0 auto; padding:32px 20px 64px}
+  h2{font-size:var(--t-section); font-weight:650; letter-spacing:-0.015em; margin:40px 0 8px; line-height:1.2}
+  h2:first-of-type{margin-top:8px}
+  h3{font-size:var(--t-lead); font-weight:620; margin:28px 0 4px}
+  p{margin:0 0 14px}
+  a{color:var(--brand-ink); text-decoration-thickness:1px; text-underline-offset:2px}
+  .lead{font-size:var(--t-lead); color:var(--ink-muted); margin-bottom:24px}
+  .card{background:var(--mist); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:20px 0}
+  .card h3{margin-top:0}
+  .card p:last-child{margin-bottom:0}
+  .warn{border-left:3px solid var(--attention)}
+  dl{margin:0}
+  dt{font-weight:620; margin:22px 0 2px}
+  dd{margin:0 0 14px; color:var(--ink)}
+  ul{margin:0 0 14px; padding-left:20px}
+  li{margin:0 0 6px}
+  code{font:var(--t-small)/1.5 var(--mono); background:var(--brand-tint); color:var(--brand-ink); padding:1px 5px; border-radius:4px}
+  .foot{border-top:1px solid var(--line); margin-top:48px; padding-top:20px; font-size:var(--t-small); color:var(--ink-muted)}
+  .foot a{color:var(--ink-muted)}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="band-inner">
+    <svg viewBox="322 276 380 472" aria-hidden="true" focusable="false">
+      <path fill="#fff" d="M322 340Q432 328 512 276Q592 328 702 340V500C702 624 612 706 512 748C412 706 322 624 322 500Z"/>
+      <circle cx="494" cy="476" r="80" fill="none" stroke="#2638AD" stroke-width="34"/>
+      <path d="M556 538L612 594" stroke="#2638AD" stroke-width="38" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>CaseWarden support</h1>
+      <p>Getting help, and the questions that come up most.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<p class="lead">CaseWarden is not publicly released yet. If you are testing a build, or deciding
+whether to, write to <a href="mailto:hello@casewardenapp.com">hello@casewardenapp.com</a> and a
+person will read it.</p>
+
+<h2>Getting help</h2>
+
+<p>Email <a href="mailto:hello@casewardenapp.com">hello@casewardenapp.com</a>. There is no phone
+line and no chat widget. One person builds this, so the honest answer about response time is: within
+a day or two, and sooner if something is broken in a way that affects a case.</p>
+
+<h3>What to include</h3>
+
+<ul>
+  <li>Which device and which version. On iPhone and iPad the version is in <strong>Settings</strong>, in the first group under your name and device. On the Mac it is under <strong>CaseWarden &rsaquo; About CaseWarden</strong>.</li>
+  <li>What you were doing when it went wrong, in enough detail to try it here.</li>
+  <li>The exact wording of any message the app showed you.</li>
+</ul>
+
+<div class="card warn">
+  <h3>Please do not send case material</h3>
+  <p>Do not attach evidence files, exports, case databases, subject details or client names. Nothing
+  about a case is needed to diagnose a bug, and an email is a worse place for it than your encrypted
+  locker. If a specific file is involved, describe it — its type and rough size — rather than sending
+  it.</p>
+</div>
+
+<h2>Questions that come up most</h2>
+
+<dl>
+
+<dt>Where is my data kept?</dt>
+<dd>On your own devices. The case database is encrypted with SQLCipher and every evidence file is
+separately encrypted; the keys are derived from a master key held in your device's keychain. There
+is no CaseWarden server, no account to sign in to, and no copy of your cases anywhere else.</dd>
+
+<dt>What gets uploaded?</dt>
+<dd>Evidence and case records are never uploaded. Two features reach the network and both are
+optional and clearly marked where they appear: time anchoring, which sends a hash — never a file — to
+an outside timestamp authority; and the lookup helpers, which open a provider's own website in your
+browser. Transcription runs on your device and refuses to run at all if the language would require
+sending audio to Apple.</dd>
+
+<dt>What happens if I lose my recovery key?</dt>
+<dd><strong>The cases are unrecoverable.</strong> This is the single most important thing to
+understand about the product. There is no reset, no support override and no back door, because a
+back door would be a back door for everyone. Print the recovery key when the app offers it, and keep
+it somewhere that is not the device it unlocks.</dd>
+
+<dt>Can I open my cases on more than one device?</dt>
+<dd>Yes. Sync runs directly between your own devices over the local network — Mac to iPhone, iPhone
+to iPad — with no server in between. Both devices must be on the same network and both must already
+hold the same master key, which is what the recovery key is for.</dd>
+
+<dt>Why does my export say "DRAFT &mdash; NOT REVIEWED BY COUNSEL"?</dt>
+<dd>Because it has not been. Every sentence in the product that states a legal position — the
+certification form, the consent guidance, the purpose descriptions — was written by reading the rules,
+not by a lawyer. That marker is on every document until a lawyer has read the wording it appears in,
+and it is deliberately not something the app can be told to hide. Do not sign or file a package
+carrying it without your own counsel reading it first.</dd>
+
+<dt>A file failed verification. What does that mean?</dt>
+<dd>It means the stored file's hash no longer matches the one recorded when the file was taken in, or
+that its custody record does not verify. Open the item and read the specific finding, which names
+what did not match. Do not rely on that item until the reason is explained. Verification failing is
+not by itself proof that anything was tampered with — a damaged disk or an interrupted copy produces
+the same result — but it does mean the integrity record for that exhibit has a gap in it.</dd>
+
+<dt>Can I undo a Bates number, a logged search or a custody event?</dt>
+<dd>No, and that is the point of them. Bates numbers are never reissued; searches and custody events
+are append-only. A correction is a new entry that refers to the old one, so the record shows what was
+known and when. If you have numbered a production by mistake, write to support and describe what
+happened — the answer will be about how to record the correction, not how to erase it.</dd>
+
+<dt>Does CaseWarden delete anything when a case closes?</dt>
+<dd>No. Closing a case sets a retention date and nothing else; the files stay where they are. The
+destruction certificate documents a destruction <em>you</em> carry out, and should be filled in
+afterwards rather than before.</dd>
+
+</dl>
+
+<h2>Reporting something security-related</h2>
+
+<p>If you believe you have found a vulnerability, write to
+<a href="mailto:hello@casewardenapp.com">hello@casewardenapp.com</a> with "security" in the subject with enough detail to
+reproduce it. You will get an acknowledgement, and you will be told what was done about it. Please
+give a reasonable window before publishing, and please do not test against anyone's real case data,
+including your own.</p>
+
+<div class="foot">
+  <p><a href="/">CaseWarden</a> &middot; <a href="/verify/">File verifier</a> &middot;
+  <a href="mailto:hello@casewardenapp.com">hello@casewardenapp.com</a></p>
+  <p>CaseWarden is a product of FH Development Studio, LLC<br>
+  777 N Jefferson St, Suite 408 PMB 1261, Milwaukee, WI 53202, United States</p>
+</div>
+
+</main>
+</body>
+</html>
