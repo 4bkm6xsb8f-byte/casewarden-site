@@ -2,3 +2,8 @@ node_modules/
 .wrangler/
 .dev.vars
 *.log
+
+# Local secrets. This is the repo that holds the Worker and the three secrets it needs, so it is the
+# one most likely to acquire a local env file. Nothing matching has ever been tracked here.
+.env
+.env.*
