@@ -271,8 +271,9 @@
       <li><strong>In the anchored tree</strong> shows that the file was part of what was submitted to the timestamp authority. This page works that out itself, from the file and the sibling hashes.</li>
       <li>The time shown from <code>token.tsr</code> is <strong>read, not verified</strong>. This page does not check the authority's signature, which needs its certificate chain and a decision about whether to trust it. Treat the time as a claim until it is checked with the command shown in the package's <code>anchor/README.txt</code>.</li>
       <li>A token puts an upper bound on when the data existed. It places no lower bound, says nothing about who held the file or how it was obtained, and cannot identify who asked for it.</li>
-      <li>No rule of evidence requires a time anchor. The file hashes above are what Federal Rule of Evidence 902(14) turns on.</li>
+      <li>No rule of evidence requires a time anchor. Federal Rule of Evidence 902(14) turns on a process of digital identification, which is what the hashes above are, together with a certification from a qualified person. The hashes are one half of that; the certification is not something a web page can supply.</li>
     </ul>
+    <p class="hint">The explanatory wording on this page is a draft that has not been reviewed by counsel. It describes what this software recorded and what that does and does not show. It is not legal advice, and whether it suffices in a particular matter is a question for the attorney on that matter.</p>
   </section>
 
   <section class="card" aria-labelledby="h-cli">
