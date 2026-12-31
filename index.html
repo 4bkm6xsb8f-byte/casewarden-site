@@ -653,8 +653,10 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
         </div>
       </div>
       <p class="small" style="margin-top:18px">
-        Your details go to one person and are used to contact you about CaseWarden. They are not
-        sold, not shared and not added to any other list. Write to
+        Your details reach one person and are used to contact you about CaseWarden. They are not
+        sold, not shared with anyone else and not added to any other list. Sending the form passes
+        them through two suppliers on the way: Cloudflare, which runs the code that receives it, and
+        Resend, which delivers the mail and holds the early-access list. Write to
         <a href="mailto:hello@casewardenapp.com">hello@casewardenapp.com</a> to be taken off at any time.
       </p>
     </form>
@@ -727,9 +729,12 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       msg=document.getElementById('msg'), mailto=document.getElementById('mailto'),
       copy=document.getElementById('copy'), ADDR='hello@casewardenapp.com';
   function v(id){ return (document.getElementById(id).value||'').trim(); }
-  // Where the request is sent. Until this is a real address the form behaves exactly as it did
-  // before: it writes the request out and offers to open it in the visitor's own mail client.
-  var ENDPOINT='';
+  // Where the request is sent: a Worker on Cloudflare, which mails it on and adds the person to the
+  // early-access list. The apex is DNS-only in Cloudflare, so a route here could never run a Worker;
+  // the post goes across origins to the workers.dev address instead, which is why the Worker allows
+  // exactly one origin rather than "*". If the post fails for any reason the form behaves as it did
+  // before: it writes the request out and offers the visitor's own mail client.
+  var ENDPOINT='https://casewarden-early-access.bfnpybv964.workers.dev';
   var send=document.getElementById('send');
 
   /** The request as plain text, which is both what gets posted and what the mail fallback carries. */

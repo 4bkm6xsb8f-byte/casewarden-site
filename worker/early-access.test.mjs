@@ -46,7 +46,9 @@ await t("happy path reaches audience and inbox", async()=>{
   eq(calls[1].url,"https://api.resend.com/emails","mail url");
   eq(calls[1].body.reply_to,"dana@example.com","reply-to is the requester");
   if(!calls[1].body.text.includes("Wisconsin")) throw new Error("state missing from the copy");
-  if(!calls[1].body.text.includes("Added to the Resend audience: yes")) throw new Error("audience note missing");
+  if(!/Added to the audience\s+Yes/.test(calls[1].body.text)) throw new Error("audience note missing");
+  if(!calls[1].body.html) throw new Error("no html part");
+  if(!calls[1].body.html.includes("Wisconsin")) throw new Error("state missing from the html part");
 });
 await t("one name only still works", async()=>{
   await worker.fetch(post({name:"Cher",email:"c@d.co"}),ENV);
@@ -56,11 +58,20 @@ await t("control characters are stripped", async()=>{
   await worker.fetch(post({name:"A\nBcc: x@y.z",email:"a@b.co"}),ENV);
   if(calls[0].body.first_name.includes("\n")) throw new Error("newline survived");
 });
+await t("html in a visitor's answers cannot become markup in the inbox", async()=>{
+  await worker.fetch(post({name:'<img src=x onerror=alert(1)>', email:"a@b.co", state:'"><b>WI'}),ENV);
+  const html = calls[1].body.html;
+  if(html.includes("<img src=x")) throw new Error("name rendered as live markup");
+  if(html.includes('"><b>WI')) throw new Error("state broke out of its cell");
+  if(!html.includes("&lt;img src=x")) throw new Error("name should survive, escaped");
+  // The text part is inert by definition, so the raw string is correct there.
+  if(!calls[1].body.text.includes("<img src=x")) throw new Error("text part should be untouched");
+});
 stubFetch({audience:false, mail:true});
 await t("audience down still records via the inbox", async()=>{
   const r = await worker.fetch(post({name:"A",email:"a@b.co"}),ENV);
   eq(r.status,200,"status");
-  if(!calls[1].body.text.includes("Added to the Resend audience: no")) throw new Error("should say no");
+  if(!/Added to the audience\s+No/.test(calls[1].body.text)) throw new Error("should say no");
 });
 stubFetch({audience:false, mail:false});
 await t("both down is reported as a failure", async()=>{

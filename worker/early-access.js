@@ -15,6 +15,8 @@
  *   NOTIFY_FROM          a verified sender on casewardenapp.com
  */
 
+import { renderEmail } from "./email-template.js";
+
 const ALLOWED_ORIGIN = "https://casewardenapp.com";
 const MAX_BODY = 4096;
 
@@ -102,16 +104,43 @@ export default {
 
     // 2. The inbox copy. This is what makes the request survive a bad key or a renamed audience,
     //    and it carries the answers the audience has no field for.
-    const lines = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Licensed in: ${state || "—"}`,
-      `Investigators in the shop: ${size || "—"}`,
-      `Case files kept in: ${now || "—"}`,
-      `Willing to run a beta on live work: ${beta}`,
-      ``,
-      `Added to the Resend audience: ${audienceOk ? "yes" : `no (${audienceNote})`}`,
-    ].join("\n");
+    // The house appearance does the escaping. Until this became HTML a visitor's name was inert
+    // text; in markup it is not, which is why nothing below is interpolated by hand.
+    const mail = renderEmail({
+      preheader: `${name}${state ? ` \u2014 ${state}` : ""}`,
+      eyebrow: "Early access",
+      heading: name,
+      lede: "A new request came in through the form on the site.",
+      summary: {
+        label: "Reply to",
+        value: email,
+        note: "Replying to this message answers them directly \u2014 the reply-to is their address.",
+      },
+      sections: [
+        {
+          title: "What they told us",
+          rows: [
+            { label: "Licensed in", value: state || "\u2014" },
+            { label: "Investigators in the shop", value: size || "\u2014" },
+            { label: "Case files kept in", value: now || "\u2014" },
+            { label: "Beta on live work", value: beta === "yes" ? "Willing" : "Not willing" },
+          ],
+        },
+        {
+          title: "Handling",
+          rows: [
+            {
+              label: "Added to the audience",
+              value: audienceOk ? "Yes" : `No \u2014 ${audienceNote || "unknown"}`,
+            },
+          ],
+        },
+      ],
+      footer: [
+        "CaseWarden \u00b7 FH Development Studio",
+        "Sent by the early-access form on casewardenapp.com.",
+      ],
+    });
 
     let mailOk = false;
     try {
@@ -123,7 +152,8 @@ export default {
           to: [env.NOTIFY_TO],
           reply_to: email,
           subject: `CaseWarden early access — ${name}`,
-          text: lines,
+          html: mail.html,
+          text: mail.text,
         }),
       });
       mailOk = r.ok;

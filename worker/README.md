@@ -1,8 +1,16 @@
 # Early access intake
 
-`early-access.js` is the endpoint the form on <https://casewardenapp.com/> posts to. It adds the
-person to the Resend audience and sends a plain-text copy to the inbox, so a request survives a bad
-key or an audience that has been emptied.
+`early-access.js` is the endpoint the form on <https://casewardenapp.com/> posts to. It tries two
+things and reports success if either worked: it adds the person to the Resend audience, and it mails
+the details to the inbox, so a request survives a bad key or an audience that has been emptied.
+
+The inbox copy is the path that actually matters. The contacts call posts without an audience id, so
+Resend may refuse it; that is tolerated by design, and the mail says on its own face whether the
+audience accepted the person. Treat a request as recorded when the mail arrives, not before.
+
+The mail is styled by `email-template.js` and sends HTML with a plain-text alternative. Run
+`node preview-emails.mjs` to render every message to `preview/` and look at it in a browser —
+appearance is the one thing reading the code cannot tell you.
 
 Resend now keeps one audience per account, so the contacts endpoint is flat and takes no audience id.
 There is nothing to configure for it beyond the key.
