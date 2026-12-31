@@ -43,9 +43,12 @@ const C = {
   tintDark: "#1D2446",
 };
 
+// Family names are quoted with APOSTROPHES, not double quotes. These stacks are interpolated into
+// style="..." attributes, and a double quote inside one closes the attribute early — which silently
+// strips the styling from every element it touches. CSS accepts either quote, so this is free.
 const FONT =
-  '-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif';
-const MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace';
+  "-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Segoe UI',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
+const MONO = "ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono','Courier New',monospace";
 
 /** HTML-escape. Covers the five characters that can break out of text or an attribute. */
 export function esc(value) {
@@ -218,6 +221,9 @@ export function renderEmail({
         .cw-cell.cw-label { padding-top:15px !important; }
         .cw-h1    { font-size:27px !important; }
       }
+      body, table, td, p, h1, a, span { -webkit-font-smoothing:antialiased;
+                                        -moz-osx-font-smoothing:grayscale; }
+      body { font-family:${FONT}; }
       a { color:${C.brand}; text-decoration:none; }
     </style>` +
     `</head>`;
@@ -318,7 +324,7 @@ export function renderEmail({
 
   const html =
     head +
-    `<body class="cw-ground" style="margin:0;padding:0;background:${C.mist};">` +
+    `<body class="cw-ground" style="margin:0;padding:0;background:${C.mist};font-family:${FONT};">` +
     preheaderBlock(preheader) +
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" ` +
     `class="cw-ground" style="background:${C.mist};border-collapse:collapse;">` +

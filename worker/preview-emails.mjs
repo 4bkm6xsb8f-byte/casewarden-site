@@ -112,3 +112,21 @@ for (const [name, mail] of Object.entries({ notification, confirmation, kit })) 
   writeFileSync(`${OUT}/${name}.txt`, mail.text);
   console.log(`${OUT}/${name}.html  (${mail.html.length} bytes)   ${OUT}/${name}.txt`);
 }
+
+/**
+ * A double quote inside a style="..." value closes the attribute early and silently strips the
+ * styling from every element it touches. It happened once, with the quoted font family names, and
+ * cost an entire render before anyone noticed. Cheap to check, so it is checked.
+ */
+let bad = 0;
+for (const [name, mail] of Object.entries({ notification, confirmation, kit })) {
+  for (const m of mail.html.matchAll(/style="([^"]*)"([^\s>=\/]+)/g)) {
+    console.error(`  ${name}: style attribute closes early near \u2014 ${m[2].slice(0, 40)}`);
+    bad++;
+  }
+}
+if (bad) {
+  console.error(`\n${bad} malformed style attribute(s). Quote family names with apostrophes.`);
+  process.exit(1);
+}
+console.log("style attributes well-formed");
