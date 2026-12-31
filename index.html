@@ -529,8 +529,10 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       <!-- Checkout is built and tested but deliberately not armed. Arming it means changing this
            one href to the Stripe link below and the label to "Buy a licence". Do that only once
            there is a notarized Mac build to download AND the licence Worker is deployed, because
-           until both are true a purchase takes $588 and delivers nothing:
-             https://buy.stripe.com/dRm9AV4WMenQ88QcB9gMw01 -->
+           until both are true a purchase takes $588 and delivers nothing. The link itself is not
+           written here: this comment ships to every visitor, and a live payment link in public
+           source is a way to be paid for something nobody can install. It is in Stripe, on the
+           CaseWarden payment link. -->
       <a class="btn" href="#join"
          style="width:100%; margin-top:24px; text-align:center">Request early access</a>
       <p class="small" style="margin-top:14px; text-align:center">
