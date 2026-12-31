@@ -44,16 +44,21 @@ machine: it is blocked reading a Keychain item whose access control belongs to a
 build, and nothing is printed. Point it at an unused service name and it starts clean. The phone
 view comes from `xcrun simctl io <udid> screenshot` with the status bar overridden to 9:41.
 
+To recapture all three at once, `zsh scripts/recapture-screenshots.sh`. It builds a debug app —
+the demo seed is compiled out of release — launches it against a throwaway store once per section,
+and asks you to click the window. Run it after any wording change that appears in the app's
+chrome, because `scripts/check-copy.mjs` reads text and a claim rendered into a JPEG is invisible
+to it. That is exactly how "Case files you can stand behind" stayed published for twelve days
+after it was retired everywhere else.
+
+`img/email-lockup.png` is not a screenshot either: it is drawn by `scripts/make-email-lockup.swift`
+from the favicon's path data and the app's own gradient, and is what the house email template puts
+at the top of every message.
+
 `img/social-card.jpg` is not a screenshot and is not captured: it is drawn by
 `Scripts/make-social-card.swift` in the app repository. It is what link previews show, and it is
 drawn rather than captured precisely so it cannot go stale behind a rename the way the Mac three
 did.
-
-## verify/
-
-`verify/index.html` is a copy. The original lives in the app repository at
-`Docs/verifier/index.html`, next to the code that writes the hashes it checks. Edit it there and
-copy it across; a change made here would be silently overwritten by the next copy.
 
 ## The verifier exists in three places
 
