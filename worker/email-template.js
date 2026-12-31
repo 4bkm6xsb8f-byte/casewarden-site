@@ -323,13 +323,13 @@ export function renderEmail({
       : "";
 
   const footnoteBlock = footnote
-    ? `<p class="cw-muted" style="margin:30px 0 0 0;font-family:${FONT};font-size:${T.small};` +
-      `line-height:1.55;color:${C.muted};">${esc(footnote)}</p>`
+    ? `<p class="cw-muted" style="margin:20px 0 0 0;font-family:${FONT};font-size:${T.small};` +
+      `line-height:1.5;color:${C.muted};">${esc(footnote)}</p>`
     : "";
 
   const linksBlock = links.length
-    ? `<p class="cw-brand" style="margin:0 0 8px 0;font-family:${FONT};font-size:${T.small};` +
-      `line-height:1.4;color:${C.brand};">` +
+    ? `<p class="cw-brand" style="margin:0 0 5px 0;font-family:${FONT};font-size:${T.small};` +
+      `line-height:1.25;color:${C.brand};">` +
       links
         .map(
           (l) =>
@@ -343,16 +343,16 @@ export function renderEmail({
   // Centred and small, the way account mail signs off.
   const footerBlock =
     footer.length || links.length
-      ? `<tr><td class="cw-pad" style="padding:30px 48px 0 48px;">` +
+      ? `<tr><td class="cw-pad" style="padding:26px 48px 0 48px;">` +
         `<div class="cw-rule" style="height:1px;line-height:1px;font-size:0;background:${C.line};">&nbsp;</div>` +
         `</td></tr>` +
-        `<tr><td class="cw-pad" align="center" style="padding:22px 48px 44px 48px;text-align:center;">` +
+        `<tr><td class="cw-pad" align="center" style="padding:18px 48px 26px 48px;text-align:center;">` +
         linksBlock +
         footer
           .map(
             (line, i) =>
-              `<p class="cw-muted" style="margin:${i ? "3px" : "0"} 0 0 0;font-family:${FONT};` +
-              `font-size:${T.small};line-height:1.4;color:${C.muted};">${esc(line)}</p>`
+              `<p class="cw-muted" style="margin:0;font-family:${FONT};` +
+              `font-size:${T.small};line-height:1.25;color:${C.muted};">${esc(line)}</p>`
           )
           .join("") +
         `</td></tr>`
@@ -364,7 +364,7 @@ export function renderEmail({
     preheaderBlock(preheader) +
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" ` +
     `class="cw-ground" style="background:${C.mist};border-collapse:collapse;">` +
-    `<tr><td class="cw-gutter" align="center" style="padding:40px 12px;">` +
+    `<tr><td class="cw-gutter" align="center" style="padding:28px 12px;">` +
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" ` +
     `class="cw-paper cw-card" style="width:600px;max-width:600px;background:${C.paper};` +
     `border-radius:18px;border-collapse:separate;">` +
@@ -379,7 +379,7 @@ export function renderEmail({
     ctaBlock +
     footnoteBlock +
     `</td></tr>` +
-    (footerBlock || `<tr><td style="height:48px;line-height:1px;font-size:0;">&nbsp;</td></tr>`) +
+    (footerBlock || `<tr><td style="height:32px;line-height:1px;font-size:0;">&nbsp;</td></tr>`) +
     `</table></td></tr></table></body></html>`;
 
   return {
