@@ -4,10 +4,15 @@ const ENV = { RESEND_API_KEY:"k",
               NOTIFY_TO:"hello@casewardenapp.com", NOTIFY_FROM:"CaseWarden <hello@casewardenapp.com>" };
 const ORIGIN = "https://casewardenapp.com";
 let calls = [];
-function stubFetch({audience=true, mail=true}={}) {
+function stubFetch({audience=true, mail=true, replyOnlyFails=false}={}) {
+  let mails = 0;
   globalThis.fetch = async (url, init) => {
     calls.push({ url: String(url), body: JSON.parse(init.body) });
-    const okay = String(url).endsWith("/contacts") ? audience : mail;
+    const isContacts = String(url).endsWith("/contacts");
+    if (isContacts) return new Response(audience ? "{}" : '{"err":1}', { status: audience ? 200 : 422 });
+    mails += 1;
+    // The second /emails call is the reply to the visitor; the first is the inbox copy.
+    const okay = replyOnlyFails ? mails === 1 : mail;
     return new Response(okay ? "{}" : '{"err":1}', { status: okay ? 200 : 422 });
   };
 }
@@ -38,7 +43,7 @@ await t("honeypot answers 200 and calls nothing", async()=>{
 await t("happy path reaches audience and inbox", async()=>{
   const r = await worker.fetch(post({name:"Dana Reyes",email:"DANA@Example.COM ",state:"Wisconsin",
                                      size:"Just me",now:"spreadsheets",beta:true}),ENV);
-  eq(r.status,200,"status"); eq(calls.length,2,"two calls");
+  eq(r.status,200,"status"); eq(calls.length,3,"audience, inbox copy, reply to the visitor");
   eq(calls[0].url,"https://api.resend.com/contacts","contacts url");
   eq(calls[0].body.email,"dana@example.com","email lowercased and trimmed");
   eq(calls[0].body.first_name,"Dana","first name");
@@ -67,6 +72,42 @@ await t("html in a visitor's answers cannot become markup in the inbox", async()
   // The text part is inert by definition, so the raw string is correct there.
   if(!calls[1].body.text.includes("<img src=x")) throw new Error("text part should be untouched");
 });
+await t("the person who asked gets a reply, and it claims nothing", async()=>{
+  await worker.fetch(post({name:"Dana Reyes",email:"dana@example.com",state:"Wisconsin"}),ENV);
+  const reply = calls[2];
+  eq(reply.url,"https://api.resend.com/emails","reply url");
+  eq(reply.body.to[0],"dana@example.com","addressed to the person who asked");
+  eq(reply.body.reply_to,ENV.NOTIFY_TO,"their reply reaches a person");
+  if(!reply.body.html) throw new Error("no html part");
+  // The text part wraps at 72 columns, so a phrase can straddle a newline. Collapse whitespace
+  // before looking for one, or the assertion is about line breaks rather than about wording.
+  const flat = reply.body.text.replace(/\s+/g, " ");
+  if(!flat.includes("not on the App Store yet")) throw new Error("must say it is unreleased");
+  // Nothing has shipped, so the reply must not imply otherwise or promise list machinery.
+  for(const claim of ["download","buy","purchase","unsubscribe"]){
+    if(reply.body.text.toLowerCase().includes(claim)) throw new Error(`reply claims "${claim}"`);
+  }
+});
+await t("a blind copy goes on every send when one is configured", async()=>{
+  await worker.fetch(post({name:"A",email:"a@b.co"}),{...ENV, NOTIFY_BCC:"copy@example.com"});
+  for(const c of calls.filter(c=>c.url.endsWith("/emails"))){
+    if(!c.body.bcc || c.body.bcc[0]!=="copy@example.com") throw new Error("a send went out without the copy");
+  }
+});
+await t("and no bcc field appears when none is configured", async()=>{
+  await worker.fetch(post({name:"A",email:"a@b.co"}),ENV);
+  for(const c of calls.filter(c=>c.url.endsWith("/emails"))){
+    if("bcc" in c.body) throw new Error("bcc sent with no address configured");
+  }
+});
+stubFetch({replyOnlyFails:true});
+await t("a failed reply does not tell the visitor their request failed", async()=>{
+  // The signup reached the inbox. Reporting failure here would invite them to send it twice.
+  const r = await worker.fetch(post({name:"A",email:"a@b.co"}),ENV);
+  eq(r.status,200,"status");
+  eq(JSON.parse(await r.text()).ok,true,"ok");
+});
+stubFetch();
 stubFetch({audience:false, mail:true});
 await t("audience down still records via the inbox", async()=>{
   const r = await worker.fetch(post({name:"A",email:"a@b.co"}),ENV);

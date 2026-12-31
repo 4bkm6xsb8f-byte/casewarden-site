@@ -4,6 +4,17 @@
 things and reports success if either worked: it adds the person to the Resend audience, and it mails
 the details to the inbox, so a request survives a bad key or an audience that has been emptied.
 
+It then replies to the person who asked. That send is deliberately last and deliberately outside the
+success test: a signup that reached the inbox is recorded whether or not the courtesy reply went out,
+and tying the two together would mean a hiccup on the reply told the visitor their request had failed
+and invited them to send it twice. The reply claims nothing, says the app is not on the App Store,
+and offers removal by reply rather than an unsubscribe link for list machinery that does not exist.
+
+`NOTIFY_BCC` is optional. Set it and every send carries a blind copy, so one mailbox holds both
+halves of each exchange. It is a secret rather than a value in this file because it is a personal
+address and this is a repository. Every send goes through one `send()` helper for the same reason a
+claim log is append-only: so the copy cannot be attached to one message and forgotten on another.
+
 The inbox copy is the path that actually matters. The contacts call posts without an audience id, so
 Resend may refuse it; that is tolerated by design, and the mail says on its own face whether the
 audience accepted the person. Treat a request as recorded when the mail arrives, not before.

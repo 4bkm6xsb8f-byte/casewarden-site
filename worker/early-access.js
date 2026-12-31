@@ -13,6 +13,10 @@
  *   RESEND_API_KEY       a Resend key with contacts and sending rights
  *   NOTIFY_TO            where the plain-text copy goes, e.g. hello@casewardenapp.com
  *   NOTIFY_FROM          a verified sender on casewardenapp.com
+ *   NOTIFY_BCC           optional: an address that gets a blind copy of everything sent, so one
+ *                        mailbox holds both halves of every exchange. A secret rather than a
+ *                        literal here, because it is a personal address and this file is in a
+ *                        repository.
  */
 
 import { renderEmail } from "./email-template.js";
@@ -142,22 +146,73 @@ export default {
       ],
     });
 
-    let mailOk = false;
-    try {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: auth,
-        body: JSON.stringify({
-          from: env.NOTIFY_FROM,
-          to: [env.NOTIFY_TO],
-          reply_to: email,
-          subject: `CaseWarden early access — ${name}`,
-          html: mail.html,
-          text: mail.text,
-        }),
-      });
-      mailOk = r.ok;
-    } catch (e) { /* fall through to the response below */ }
+    /** The only place that posts to Resend, so a blind copy cannot be added to one send and missed on another. */
+    async function send(message) {
+      try {
+        const r = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: auth,
+          body: JSON.stringify(env.NOTIFY_BCC ? { ...message, bcc: [env.NOTIFY_BCC] } : message),
+        });
+        return r.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    const mailOk = await send({
+      from: env.NOTIFY_FROM,
+      to: [env.NOTIFY_TO],
+      reply_to: email,
+      subject: `CaseWarden early access — ${name}`,
+      html: mail.html,
+      text: mail.text,
+    });
+
+    // 3. The reply to the person who asked.
+    //
+    // Deliberately last, and deliberately not part of whether the request counts as recorded. A
+    // signup that reached the inbox is recorded whether or not the courtesy reply went out; tying
+    // the two together would mean a hiccup on this send told the visitor their request had failed,
+    // and invited them to send it again.
+    //
+    // It claims nothing. The product is not released, so the mail says so, and it offers removal
+    // by reply rather than an unsubscribe link for list machinery that does not exist.
+    const reply = renderEmail({
+      preheader: "We'll write when there's a build worth your time.",
+      eyebrow: "Early access",
+      heading: "You're on the list.",
+      lede: "Thanks for putting your name down. Here is what we have, and what happens next.",
+      paragraphs: [
+        "CaseWarden is case and evidence management for solo private investigators. It is still in development and is not on the App Store yet.",
+        "You will hear from us when there is a build worth your time, and not before. That is likely to be one email, possibly two.",
+      ],
+      sections: [
+        {
+          title: "What you told us",
+          rows: [
+            { label: "Licensed in", value: state || "—" },
+            { label: "Investigators in the shop", value: size || "—" },
+            { label: "Beta on live work", value: beta === "yes" ? "Willing" : "Not willing" },
+          ],
+        },
+      ],
+      footnote:
+        "You are getting this because you asked for early access at casewardenapp.com. If that was not you, or you would rather not hear from us, reply and say so — that is enough.",
+      links: [{ label: "casewardenapp.com", url: "https://casewardenapp.com/" }],
+      footer: [
+        "CaseWarden \u00b7 FH Development Studio",
+        "777 N Jefferson St, Suite 408 PMB 1261, Milwaukee, WI 53202",
+      ],
+    });
+    await send({
+      from: env.NOTIFY_FROM,
+      to: [email],
+      reply_to: env.NOTIFY_TO,
+      subject: "You're on the CaseWarden early access list",
+      html: reply.html,
+      text: reply.text,
+    });
 
     // Only claim success when the request reached a person or the list. If neither worked, say so,
     // and the page falls back to opening the request in the visitor's own mail client.
