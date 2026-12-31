@@ -96,13 +96,13 @@ img{max-width:100%; height:auto; display:block}
 }
 .ann b{font-weight:600}
 .nav{
-  position:sticky; top:0; z-index:50; height:60px;
+  position:sticky; top:0; z-index:50; height:68px;
   background:color-mix(in srgb, var(--paper) 82%, transparent);
   backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid var(--line);
 }
-.nav .w{display:flex; align-items:center; height:76px; gap:26px}
+.nav .w{display:flex; align-items:center; height:68px; gap:26px}
 /* The lockup, matching the one drawn for email: the mark at 44 with the name at section size
    beside it, a tight gap, and the app's own gradient on the word. Proportions come from
    scripts/make-email-lockup.swift so the header and the mail read as the same mark. */
@@ -128,7 +128,7 @@ img{max-width:100%; height:auto; display:block}
           -webkit-background-clip:text; background-clip:text;}
   }
 }
-@media (max-width:620px){ .nav .w{height:64px} .lock svg{width:31px; height:36px} }
+@media (max-width:620px){ .nav, .nav .w{height:56px} .lock svg{width:31px; height:36px} }
 .nav .links{margin-left:auto; display:flex; align-items:center; gap:26px}
 .nav .links a{font-size:var(--t-small); color:var(--ink); opacity:.85; font-weight:400; letter-spacing:0}
 .nav .links a:hover{opacity:1; text-decoration:none}
