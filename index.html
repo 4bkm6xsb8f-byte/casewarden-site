@@ -102,10 +102,33 @@ img{max-width:100%; height:auto; display:block}
   -webkit-backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid var(--line);
 }
-.nav .w{display:flex; align-items:center; height:60px; gap:26px}
-.lock{display:flex; align-items:center; gap:10px; color:var(--ink); font-weight:600; font-size:var(--t-card); letter-spacing:-0.02em}
+.nav .w{display:flex; align-items:center; height:76px; gap:26px}
+/* The lockup, matching the one drawn for email: the mark at 44 with the name at section size
+   beside it, a tight gap, and the app's own gradient on the word. Proportions come from
+   scripts/make-email-lockup.swift so the header and the mail read as the same mark. */
+.lock{display:flex; align-items:center; gap:9px; color:var(--ink); font-weight:600;
+      font-size:var(--t-section); letter-spacing:-0.028em; line-height:1}
 .lock:hover{text-decoration:none}
-.lock svg{width:29px; height:33px; flex:none}
+.lock svg{width:38px; height:44px; flex:none}
+/* Theme.gradient from the Mac app: light blue at the upper left, Case Blue, deep navy at the
+   lower right. Guarded, because without background-clip support transparent text is invisible
+   text — the plain ink above stays in that case. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .lock{
+    background:linear-gradient(135deg,#6B87FF 0%,#405CED 38%,#1A2675 100%);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+  }
+  /* The mark is a child of the clipped element, so it would be clipped too. */
+  .lock svg{-webkit-text-fill-color:initial}
+}
+@media (prefers-color-scheme: dark){
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .lock{background:linear-gradient(135deg,#AEBCFF 0%,#7C91FF 38%,#4A5CC4 100%);
+          -webkit-background-clip:text; background-clip:text;}
+  }
+}
+@media (max-width:620px){ .nav .w{height:64px} .lock svg{width:31px; height:36px} }
 .nav .links{margin-left:auto; display:flex; align-items:center; gap:26px}
 .nav .links a{font-size:var(--t-small); color:var(--ink); opacity:.85; font-weight:400; letter-spacing:0}
 .nav .links a:hover{opacity:1; text-decoration:none}
