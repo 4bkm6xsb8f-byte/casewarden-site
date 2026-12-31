@@ -129,4 +129,19 @@ if (bad) {
   console.error(`\n${bad} malformed style attribute(s). Quote family names with apostrophes.`);
   process.exit(1);
 }
-console.log("style attributes well-formed");
+/**
+ * The scale, enforced. Six sizes crept in on the first pass, two of them on no scale at all, and
+ * the result read as disjointed. 1px is the hidden preheader; 26px is the mobile headline.
+ */
+const ALLOWED = new Set(["1px", "13px", "15px", "17px", "21px", "26px", "30px"]);
+const offScale = new Set();
+for (const mail of [notification, confirmation, kit]) {
+  for (const m of mail.html.matchAll(/font-size:\s*([0-9]+px)/g)) {
+    if (!ALLOWED.has(m[1])) offScale.add(m[1]);
+  }
+}
+if (offScale.size) {
+  console.error(`off-scale font sizes: ${[...offScale].join(", ")}. Use the T scale in email-template.js.`);
+  process.exit(1);
+}
+console.log("style attributes well-formed; type scale holds");

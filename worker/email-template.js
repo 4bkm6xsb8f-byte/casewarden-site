@@ -50,6 +50,25 @@ const FONT =
   "-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Segoe UI',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
 const MONO = "ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono','Courier New',monospace";
 
+/**
+ * Five steps, taken from the site's :root scale. The site's own comment puts it well: if a size is
+ * not here, it does not belong on the page. The first draft of this file used six sizes, two of
+ * which (12px and 19px) were on no scale at all, and the result read as disjointed because it was.
+ *
+ * small   labels, section headings, footnotes, the footer
+ * body    body copy, values, the button
+ * lead    the sentence under the headline
+ * card    the summary figure, and the wordmark
+ * display the headline, and nothing else
+ */
+/** Drawn by scripts/make-email-logo.swift from the favicon's own path data, so the two cannot drift. */
+const LOGO = "https://casewardenapp.com/img/email-logo.png";
+
+const T = { small: "13px", body: "15px", lead: "17px", card: "21px", display: "30px" };
+
+/** Two tracking values, also the site's: tight for anything set large, normal for text. */
+const TRACK = { tight: "-0.022em", text: "-0.012em" };
+
 /** HTML-escape. Covers the five characters that can break out of text or an attribute. */
 export function esc(value) {
   return String(value == null ? "" : value)
@@ -94,11 +113,11 @@ function rowBlock(label, value, mono, last) {
   return (
     `<tr>` +
     `<td class="cw-cell cw-label" style="padding:14px 0;border-bottom:${border};` +
-    `font-family:${FONT};font-size:13px;line-height:1.45;color:${C.muted};` +
-    `letter-spacing:-0.004em;width:40%;vertical-align:top;" valign="top">${esc(label)}</td>` +
+    `font-family:${FONT};font-size:${T.small};line-height:1.45;color:${C.muted};` +
+    `letter-spacing:${TRACK.text};width:40%;vertical-align:top;" valign="top">${esc(label)}</td>` +
     `<td class="cw-cell cw-value" align="right" style="padding:14px 0;border-bottom:${border};` +
-    `font-family:${family};font-size:15px;line-height:1.45;color:${C.ink};` +
-    `letter-spacing:-0.012em;text-align:right;vertical-align:top;" valign="top">${esc(value)}</td>` +
+    `font-family:${family};font-size:${T.body};line-height:1.45;color:${C.ink};` +
+    `letter-spacing:${TRACK.text};text-align:right;vertical-align:top;" valign="top">${esc(value)}</td>` +
     `</tr>`
   );
 }
@@ -108,7 +127,7 @@ function sectionBlock({ title = "", rows = [] }, first) {
   if (!rows.length) return "";
   const heading = title
     ? `<p class="cw-ink" style="margin:${first ? "30px" : "34px"} 0 2px 0;font-family:${FONT};` +
-      `font-size:13px;font-weight:600;letter-spacing:-0.004em;color:${C.ink};">${esc(title)}</p>`
+      `font-size:${T.small};font-weight:600;letter-spacing:${TRACK.text};color:${C.ink};">${esc(title)}</p>`
     : `<div style="height:${first ? "26px" : "30px"};line-height:1px;font-size:0;">&nbsp;</div>`;
   return (
     heading +
@@ -130,14 +149,14 @@ function summaryBlock({ label = "", value = "", note = "" }) {
     `style="margin-top:30px;border-collapse:separate;"><tr>` +
     `<td class="cw-tint" style="background:${C.tint};border-radius:12px;padding:20px 22px;">` +
     (label
-      ? `<p class="cw-muted" style="margin:0 0 5px 0;font-family:${FONT};font-size:12px;` +
+      ? `<p class="cw-muted" style="margin:0 0 5px 0;font-family:${FONT};font-size:${T.small};` +
         `font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${C.muted};">` +
         `${esc(label)}</p>`
       : "") +
-    `<p class="cw-ink" style="margin:0;font-family:${FONT};font-size:19px;font-weight:600;` +
-    `line-height:1.3;letter-spacing:-0.018em;color:${C.ink};">${esc(value)}</p>` +
+    `<p class="cw-ink" style="margin:0;font-family:${FONT};font-size:${T.card};font-weight:600;` +
+    `line-height:1.3;letter-spacing:${TRACK.tight};color:${C.ink};">${esc(value)}</p>` +
     (note
-      ? `<p class="cw-muted" style="margin:6px 0 0 0;font-family:${FONT};font-size:13px;` +
+      ? `<p class="cw-muted" style="margin:6px 0 0 0;font-family:${FONT};font-size:${T.small};` +
         `line-height:1.5;color:${C.muted};">${esc(note)}</p>`
       : "") +
     `</td></tr></table>`
@@ -219,7 +238,7 @@ export function renderEmail({
         .cw-cell.cw-value { padding:1px 0 15px 0 !important;
                             border-bottom:1px solid ${C.line} !important; }
         .cw-cell.cw-label { padding-top:15px !important; }
-        .cw-h1    { font-size:27px !important; }
+        .cw-h1    { font-size:26px !important; }
       }
       body, table, td, p, h1, a, span { -webkit-font-smoothing:antialiased;
                                         -moz-osx-font-smoothing:grayscale; }
@@ -229,38 +248,50 @@ export function renderEmail({
     `</head>`;
 
   // Centred wordmark over a hairline, the way an account email opens.
+  // Mark and name sit on one row, vertically centred, as a pair. The image carries an empty alt
+  // deliberately: clients block images by default, and "CaseWarden" as alt text beside a wordmark
+  // that already says CaseWarden reads as a stutter. With images off the name simply stands alone,
+  // which is why the name is here as live text rather than baked into the picture.
   const header =
-    `<tr><td class="cw-pad" align="center" style="padding:52px 48px 0 48px;">` +
-    `<span class="cw-brand" style="font-family:${FONT};font-size:15px;font-weight:600;` +
-    `letter-spacing:-0.012em;color:${C.brand};">CaseWarden</span>` +
+    `<tr><td class="cw-pad" align="center" style="padding:48px 48px 0 48px;">` +
+    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" ` +
+    `style="margin:0 auto;border-collapse:collapse;"><tr>` +
+    `<td valign="middle" style="vertical-align:middle;padding-right:13px;">` +
+    `<img src="${LOGO}" width="40" height="40" alt="" ` +
+    `style="display:block;width:40px;height:40px;border:0;outline:none;text-decoration:none;">` +
+    `</td>` +
+    `<td valign="middle" style="vertical-align:middle;">` +
+    `<span class="cw-brand" style="font-family:${FONT};font-size:${T.card};font-weight:600;` +
+    `letter-spacing:${TRACK.tight};color:${C.brand};">CaseWarden</span>` +
+    `</td></tr></table>` +
     `</td></tr>` +
     `<tr><td class="cw-pad" style="padding:30px 48px 0 48px;">` +
     `<div class="cw-rule" style="height:1px;line-height:1px;font-size:0;background:${C.line};">&nbsp;</div>` +
     `</td></tr>`;
 
   const eyebrowBlock = eyebrow
-    ? `<p class="cw-muted" style="margin:0 0 11px 0;font-family:${FONT};font-size:12px;` +
+    ? `<p class="cw-muted" style="margin:0 0 11px 0;font-family:${FONT};font-size:${T.small};` +
       `font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:${C.muted};">` +
       `${esc(eyebrow)}</p>`
     : "";
 
   // Large and tightly tracked. The headline is the only thing some readers will take in.
   const headingBlock = heading
-    ? `<h1 class="cw-h1 cw-ink" style="margin:0;font-family:${FONT};font-size:32px;` +
-      `font-weight:600;line-height:1.09;letter-spacing:-0.03em;color:${C.ink};">` +
+    ? `<h1 class="cw-h1 cw-ink" style="margin:0;font-family:${FONT};font-size:${T.display};` +
+      `font-weight:600;line-height:1.1;letter-spacing:${TRACK.tight};color:${C.ink};">` +
       `${esc(heading)}</h1>`
     : "";
 
   const ledeBlock = lede
-    ? `<p class="cw-muted" style="margin:15px 0 0 0;font-family:${FONT};font-size:17px;` +
-      `line-height:1.47;letter-spacing:-0.014em;color:${C.muted};">${esc(lede)}</p>`
+    ? `<p class="cw-muted" style="margin:15px 0 0 0;font-family:${FONT};font-size:${T.lead};` +
+      `line-height:1.47;letter-spacing:${TRACK.text};color:${C.muted};">${esc(lede)}</p>`
     : "";
 
   const paraBlocks = paragraphs
     .map(
       (p) =>
-        `<p class="cw-ink" style="margin:19px 0 0 0;font-family:${FONT};font-size:15px;` +
-        `line-height:1.62;letter-spacing:-0.012em;color:${C.ink};">${esc(p)}</p>`
+        `<p class="cw-ink" style="margin:19px 0 0 0;font-family:${FONT};font-size:${T.body};` +
+        `line-height:1.62;letter-spacing:${TRACK.text};color:${C.ink};">${esc(p)}</p>`
     )
     .join("");
 
@@ -277,22 +308,22 @@ export function renderEmail({
         `<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" ` +
         `href="${safeUrl(cta.url)}" style="height:46px;v-text-anchor:middle;width:250px;" ` +
         `arcsize="50%" stroke="f" fillcolor="${C.brand}"><w:anchorlock/>` +
-        `<center style="color:#FFFFFF;font-family:${FONT};font-size:15px;font-weight:600;">` +
+        `<center style="color:#FFFFFF;font-family:${FONT};font-size:${T.body};font-weight:600;">` +
         `${esc(cta.label)}</center></v:roundrect><![endif]-->` +
         `<!--[if !mso]><!--><a href="${safeUrl(cta.url)}" ` +
-        `style="display:inline-block;padding:13px 30px;font-family:${FONT};font-size:15px;` +
-        `font-weight:600;letter-spacing:-0.012em;color:#FFFFFF;text-decoration:none;` +
+        `style="display:inline-block;padding:13px 30px;font-family:${FONT};font-size:${T.body};` +
+        `font-weight:600;letter-spacing:${TRACK.text};color:#FFFFFF;text-decoration:none;` +
         `border-radius:980px;">${esc(cta.label)}</a><!--<![endif]-->` +
         `</td></tr></table>`
       : "";
 
   const footnoteBlock = footnote
-    ? `<p class="cw-muted" style="margin:30px 0 0 0;font-family:${FONT};font-size:13px;` +
+    ? `<p class="cw-muted" style="margin:30px 0 0 0;font-family:${FONT};font-size:${T.small};` +
       `line-height:1.55;color:${C.muted};">${esc(footnote)}</p>`
     : "";
 
   const linksBlock = links.length
-    ? `<p class="cw-brand" style="margin:0 0 12px 0;font-family:${FONT};font-size:12px;` +
+    ? `<p class="cw-brand" style="margin:0 0 12px 0;font-family:${FONT};font-size:${T.small};` +
       `line-height:1.6;color:${C.brand};">` +
       links
         .map(
@@ -316,7 +347,7 @@ export function renderEmail({
           .map(
             (line, i) =>
               `<p class="cw-muted" style="margin:${i ? "5px" : "0"} 0 0 0;font-family:${FONT};` +
-              `font-size:12px;line-height:1.55;color:${C.muted};">${esc(line)}</p>`
+              `font-size:${T.small};line-height:1.55;color:${C.muted};">${esc(line)}</p>`
           )
           .join("") +
         `</td></tr>`
