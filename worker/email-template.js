@@ -51,20 +51,32 @@ const FONT =
 const MONO = "ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono','Courier New',monospace";
 
 /**
- * Five steps, taken from the site's :root scale. The site's own comment puts it well: if a size is
- * not here, it does not belong on the page. The first draft of this file used six sizes, two of
- * which (12px and 19px) were on no scale at all, and the result read as disjointed because it was.
- *
- * small   labels, section headings, footnotes, the footer
- * body    body copy, values, the button
- * lead    the sentence under the headline
- * card    the summary figure, and the wordmark
- * display the headline, and nothing else
+ * Drawn by scripts/make-email-lockup.swift: the favicon's shield beside the wordmark in SF Pro
+ * Rounded Bold, filled with Theme.gradient from the Mac app. It is a picture because the wordmark
+ * has a gradient and mail cannot draw one on text — background-clip:text is dropped by Gmail,
+ * Outlook and Yahoo alike.
+ * A preview passes a data URI instead, so it renders with no network; mail keeps the hosted URL,
+ * because the clients that matter block data URIs in <img> and serve a hosted one once the reader
+ * allows images.
  */
-/** Drawn by scripts/make-email-logo.swift from the favicon's own path data, so the two cannot drift. */
-const LOGO = "https://casewardenapp.com/img/email-logo.png";
+const LOGO = "https://casewardenapp.com/img/email-lockup.png";
+/** The lockup's size at 1x, from scripts/make-email-lockup.swift. The PNG is drawn at 3x. */
+const LOGO_W = 268, LOGO_H = 50;
 
-const T = { small: "13px", body: "15px", lead: "17px", card: "21px", display: "30px" };
+/**
+ * Four steps. The site's :root carries six and says that a size not on the scale does not belong on
+ * the page; mail is a narrower column than a web page and needs fewer still. An earlier draft of
+ * this file used six, two of which were on no scale at all, and read as disjointed because it was.
+ *
+ * small   labels, eyebrow, section headings, footnotes, the footer
+ * body    body copy, the lede, values, the button
+ * lift    the wordmark and the summary figure \u2014 the two things set above body
+ * display the headline, and nothing else
+ *
+ * There is no separate mobile headline size. Twenty-two sets fine at 320px, and a fifth size to
+ * save two pixels is a bad trade.
+ */
+const T = { small: "13px", body: "15px", lift: "17px", display: "22px" };
 
 /** Two tracking values, also the site's: tight for anything set large, normal for text. */
 const TRACK = { tight: "-0.022em", text: "-0.012em" };
@@ -153,7 +165,7 @@ function summaryBlock({ label = "", value = "", note = "" }) {
         `font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${C.muted};">` +
         `${esc(label)}</p>`
       : "") +
-    `<p class="cw-ink" style="margin:0;font-family:${FONT};font-size:${T.card};font-weight:600;` +
+    `<p class="cw-ink" style="margin:0;font-family:${FONT};font-size:${T.lift};font-weight:600;` +
     `line-height:1.3;letter-spacing:${TRACK.tight};color:${C.ink};">${esc(value)}</p>` +
     (note
       ? `<p class="cw-muted" style="margin:6px 0 0 0;font-family:${FONT};font-size:${T.small};` +
@@ -195,6 +207,7 @@ export function renderEmail({
   footnote = "",
   footer = [],
   links = [],
+  logoSrc = LOGO,
 } = {}) {
   const groups = [...(rows.length ? [{ title: "", rows }] : []), ...sections];
 
@@ -238,7 +251,6 @@ export function renderEmail({
         .cw-cell.cw-value { padding:1px 0 15px 0 !important;
                             border-bottom:1px solid ${C.line} !important; }
         .cw-cell.cw-label { padding-top:15px !important; }
-        .cw-h1    { font-size:26px !important; }
       }
       body, table, td, p, h1, a, span { -webkit-font-smoothing:antialiased;
                                         -moz-osx-font-smoothing:grayscale; }
@@ -248,24 +260,17 @@ export function renderEmail({
     `</head>`;
 
   // Centred wordmark over a hairline, the way an account email opens.
-  // Mark and name sit on one row, vertically centred, as a pair. The image carries an empty alt
-  // deliberately: clients block images by default, and "CaseWarden" as alt text beside a wordmark
-  // that already says CaseWarden reads as a stutter. With images off the name simply stands alone,
-  // which is why the name is here as live text rather than baked into the picture.
+  // One picture, because the gradient on the wordmark cannot survive as text in mail. alt carries
+  // the name: with images blocked — which is the default in most clients — the reader still sees
+  // CaseWarden rather than an empty box. Width and height are set so the layout does not jump
+  // while the image loads, and the file is drawn at 3x so it stays sharp on a retina screen.
   const header =
-    `<tr><td class="cw-pad" align="center" style="padding:48px 48px 0 48px;">` +
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" ` +
-    `style="margin:0 auto;border-collapse:collapse;"><tr>` +
-    `<td valign="middle" style="vertical-align:middle;padding-right:13px;">` +
-    `<img src="${LOGO}" width="40" height="40" alt="" ` +
-    `style="display:block;width:40px;height:40px;border:0;outline:none;text-decoration:none;">` +
-    `</td>` +
-    `<td valign="middle" style="vertical-align:middle;">` +
-    `<span class="cw-brand" style="font-family:${FONT};font-size:${T.card};font-weight:600;` +
-    `letter-spacing:${TRACK.tight};color:${C.brand};">CaseWarden</span>` +
-    `</td></tr></table>` +
+    `<tr><td class="cw-pad" align="center" style="padding:44px 48px 0 48px;">` +
+    `<img src="${esc(logoSrc)}" width="${LOGO_W}" height="${LOGO_H}" alt="CaseWarden" ` +
+    `style="display:block;margin:0 auto;width:${LOGO_W}px;height:${LOGO_H}px;border:0;` +
+    `outline:none;text-decoration:none;">` +
     `</td></tr>` +
-    `<tr><td class="cw-pad" style="padding:30px 48px 0 48px;">` +
+    `<tr><td class="cw-pad" style="padding:28px 48px 0 48px;">` +
     `<div class="cw-rule" style="height:1px;line-height:1px;font-size:0;background:${C.line};">&nbsp;</div>` +
     `</td></tr>`;
 
@@ -277,13 +282,13 @@ export function renderEmail({
 
   // Large and tightly tracked. The headline is the only thing some readers will take in.
   const headingBlock = heading
-    ? `<h1 class="cw-h1 cw-ink" style="margin:0;font-family:${FONT};font-size:${T.display};` +
+    ? `<h1 class="cw-ink" style="margin:0;font-family:${FONT};font-size:${T.display};` +
       `font-weight:600;line-height:1.1;letter-spacing:${TRACK.tight};color:${C.ink};">` +
       `${esc(heading)}</h1>`
     : "";
 
   const ledeBlock = lede
-    ? `<p class="cw-muted" style="margin:15px 0 0 0;font-family:${FONT};font-size:${T.lead};` +
+    ? `<p class="cw-muted" style="margin:15px 0 0 0;font-family:${FONT};font-size:${T.body};` +
       `line-height:1.47;letter-spacing:${TRACK.text};color:${C.muted};">${esc(lede)}</p>`
     : "";
 
@@ -323,8 +328,8 @@ export function renderEmail({
     : "";
 
   const linksBlock = links.length
-    ? `<p class="cw-brand" style="margin:0 0 12px 0;font-family:${FONT};font-size:${T.small};` +
-      `line-height:1.6;color:${C.brand};">` +
+    ? `<p class="cw-brand" style="margin:0 0 8px 0;font-family:${FONT};font-size:${T.small};` +
+      `line-height:1.4;color:${C.brand};">` +
       links
         .map(
           (l) =>
@@ -341,13 +346,13 @@ export function renderEmail({
       ? `<tr><td class="cw-pad" style="padding:30px 48px 0 48px;">` +
         `<div class="cw-rule" style="height:1px;line-height:1px;font-size:0;background:${C.line};">&nbsp;</div>` +
         `</td></tr>` +
-        `<tr><td class="cw-pad" align="center" style="padding:24px 48px 48px 48px;text-align:center;">` +
+        `<tr><td class="cw-pad" align="center" style="padding:22px 48px 44px 48px;text-align:center;">` +
         linksBlock +
         footer
           .map(
             (line, i) =>
-              `<p class="cw-muted" style="margin:${i ? "5px" : "0"} 0 0 0;font-family:${FONT};` +
-              `font-size:${T.small};line-height:1.55;color:${C.muted};">${esc(line)}</p>`
+              `<p class="cw-muted" style="margin:${i ? "3px" : "0"} 0 0 0;font-family:${FONT};` +
+              `font-size:${T.small};line-height:1.4;color:${C.muted};">${esc(line)}</p>`
           )
           .join("") +
         `</td></tr>`

@@ -10,13 +10,22 @@
  * says to people, not a code change — and it changes what the privacy wording has to cover.
  */
 import { renderEmail } from "./email-template.js";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+
+/**
+ * The preview inlines the mark so it renders with no network at all — opened from disk, or in a
+ * sandbox that blocks external hosts. Real mail keeps the hosted URL: Gmail and Outlook block data
+ * URIs in <img>, and serve a hosted one once the reader allows images.
+ */
+const LOGO_INLINE =
+  "data:image/png;base64," + readFileSync("../img/email-lockup.png").toString("base64");
 
 const OUT = "preview";
 mkdirSync(OUT, { recursive: true });
 
 /** What lands in the inbox now. Values are a realistic request, including an awkward one. */
 const notification = renderEmail({
+  logoSrc: LOGO_INLINE,
   preheader: "Dana Reyes — Wisconsin",
   eyebrow: "Early access",
   heading: "Dana Reyes",
@@ -43,6 +52,7 @@ const notification = renderEmail({
 
 /** Written, not enabled. See the note at the top of this file. */
 const confirmation = renderEmail({
+  logoSrc: LOGO_INLINE,
   preheader: "We'll write when there's a build worth your time.",
   eyebrow: "Early access",
   heading: "You're on the list.",
@@ -69,6 +79,7 @@ const confirmation = renderEmail({
 
 /** The whole kit in one message, so the parts can be judged together. */
 const kit = renderEmail({
+  logoSrc: LOGO_INLINE,
   preheader: "Every element the template can render.",
   eyebrow: "Template",
   heading: "Every element, in one message",
@@ -133,7 +144,7 @@ if (bad) {
  * The scale, enforced. Six sizes crept in on the first pass, two of them on no scale at all, and
  * the result read as disjointed. 1px is the hidden preheader; 26px is the mobile headline.
  */
-const ALLOWED = new Set(["1px", "13px", "15px", "17px", "21px", "26px", "30px"]);
+const ALLOWED = new Set(["1px", "13px", "15px", "17px", "22px"]);
 const offScale = new Set();
 for (const mail of [notification, confirmation, kit]) {
   for (const m of mail.html.matchAll(/font-size:\s*([0-9]+px)/g)) {
