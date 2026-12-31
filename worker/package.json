@@ -2,5 +2,7 @@
   "name": "casewarden-early-access",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node early-access.test.mjs" }
+  "scripts": {
+    "test": "node early-access.test.mjs && node license-issuer.test.mjs"
+  }
 }

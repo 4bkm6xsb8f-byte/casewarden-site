@@ -1,0 +1,19 @@
+# The licence issuer. Deployed separately from early-access so the two do not share a failure
+# domain or a secret list:
+#
+#   wrangler deploy -c wrangler-license.toml
+#
+# Secrets are set in the dashboard under Settings > Variables, never here and never on a command
+# line where they would land in shell history:
+#
+#   STRIPE_WEBHOOK_SECRET   whsec_... from the webhook endpoint in Stripe
+#   LICENSE_SIGNING_KEY     base64 PKCS#8, from `swift run licensetool export-worker-key`
+#   RESEND_API_KEY          a Resend key with sending rights
+#   NOTIFY_FROM             a verified sender on casewardenapp.com
+#   NOTIFY_BCC              optional blind copy of every licence issued
+#
+# After deploying, point a Stripe webhook endpoint at the workers.dev address this prints, listening
+# for checkout.session.completed and nothing else.
+name = "casewarden-license-issuer"
+main = "license-issuer.js"
+compatibility_date = "2026-12-01"
