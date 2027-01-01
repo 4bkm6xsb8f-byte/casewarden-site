@@ -159,6 +159,8 @@ img{max-width:100%; height:auto; display:block}
 .btn-light{background:#fff; color:var(--brand-ink)}
 .btn-light:hover{background:#EEF1FF}
 .btn-line{background:transparent; color:#fff; border-color:rgba(255,255,255,.5)}
+.btn-quiet{background:transparent; color:var(--brand-ink); border-color:var(--line)}
+.btn-quiet:hover{background:var(--brand-tint)}
 .btn-line:hover{background:rgba(255,255,255,.12)}
 
 /* ---------- sections ---------- */
@@ -283,7 +285,7 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
 <body>
 
 <div class="ann">
-  <b>In development.</b> CaseWarden is being built for working investigators. It is not yet in the App&nbsp;Store.
+  <b>Early days.</b> The Mac app is ready to download and run on live work. The iPhone and iPad companion is not in the App&nbsp;Store yet.
 </div>
 
 <header class="nav">
@@ -526,17 +528,19 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       <div class="fig" style="margin:6px 0 10px">$588</div>
       <p>A year. Every Mac in your practice, unlimited cases, every feature, nothing to add on
          and nothing counted.</p>
-      <!-- Checkout is built and tested but deliberately not armed. Arming it means changing this
-           one href to the Stripe link below and the label to "Buy a licence". Do that only once
-           there is a notarized Mac build to download AND the licence Worker is deployed, because
-           until both are true a purchase takes $588 and delivers nothing. The link itself is not
-           written here: this comment ships to every visitor, and a live payment link in public
-           source is a way to be paid for something nobody can install. It is in Stripe, on the
+      <a class="btn" href="/download/CaseWarden-0.22.0.zip"
+         style="width:100%; margin-top:24px; text-align:center">Download for Mac</a>
+      <!-- Checkout is built and tested but deliberately not armed. Arming it means adding a second
+           button here pointing at the Stripe payment link. Do that only once a real purchase has
+           been seen to produce a licence in an inbox, end to end. The link itself is not written
+           here: this comment ships to every visitor, and a live payment link in public source is a
+           way to be paid before the delivery chain is known to work. It is in Stripe, on the
            CaseWarden payment link. -->
-      <a class="btn" href="#join"
-         style="width:100%; margin-top:24px; text-align:center">Request early access</a>
+      <a class="btn btn-quiet" href="#join"
+         style="width:100%; margin-top:10px; text-align:center">Request early access</a>
       <p class="small" style="margin-top:14px; text-align:center">
-        Thirty days free first, on live work, without a card.<span class="sup">6</span>
+        Thirty days free first, on live work, without a card.<span class="sup">6</span><br>
+        macOS&nbsp;14 or later. Signed and notarized by Apple.
       </p>
     </div>
 
