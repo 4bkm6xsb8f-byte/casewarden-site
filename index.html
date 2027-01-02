@@ -521,33 +521,39 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
   <div class="w c">
     <h2 class="h-sec">What it costs.</h2>
     <p class="h-sub n" style="margin-top:20px">
-      $588 a year, for the whole practice.<br>However many investigators, however many Macs.
+      Buy it once. It is yours to keep.<br>Twelve months of updates included, renewed only if you want them.
     </p>
 
-    <div class="panel panel-paper" style="margin-top:44px; max-width:520px; margin-left:auto; margin-right:auto; text-align:left">
-      <div class="fig" style="margin:6px 0 10px">$588</div>
-      <p>A year. Every Mac in your practice, unlimited cases, every feature, nothing to add on
-         and nothing counted.</p>
-      <a class="btn" href="/download/CaseWarden-0.22.0.zip"
-         style="width:100%; margin-top:24px; text-align:center">Download for Mac</a>
-      <!-- Checkout is built and tested but deliberately not armed. Arming it means adding a second
-           button here pointing at the Stripe payment link. Do that only once a real purchase has
-           been seen to produce a licence in an inbox, end to end. The link itself is not written
-           here: this comment ships to every visitor, and a live payment link in public source is a
-           way to be paid before the delivery chain is known to work. It is in Stripe, on the
-           CaseWarden payment link. -->
-      <a class="btn btn-quiet" href="#join"
-         style="width:100%; margin-top:10px; text-align:center">Request early access</a>
-      <p class="small" style="margin-top:14px; text-align:center">
-        Thirty days free first, on live work, without a card.<span class="sup">6</span><br>
-        macOS&nbsp;14 or later. Signed and notarized by Apple.
-      </p>
+    <div class="duo" style="margin-top:44px; text-align:left">
+      <div class="panel panel-paper">
+        <h3>Solo</h3>
+        <div class="fig" style="margin:10px 0 10px">$490</div>
+        <p>One investigator working alone. Unlimited cases, every feature, nothing to add on.</p>
+        <a class="btn" href="https://buy.stripe.com/fZubJ388Y0x00GoeJhgMw02"
+           style="width:100%; margin-top:20px; text-align:center">Buy a Solo licence</a>
+        <p class="small" style="margin-top:10px; text-align:center">Then $196 a year for newer versions, if you want them.</p>
+      </div>
+      <div class="panel panel-paper">
+        <h3>Practice</h3>
+        <div class="fig" style="margin:10px 0 10px">$990</div>
+        <p>Every investigator and every Mac in one practice. Nothing counted, no seats to buy.</p>
+        <a class="btn" href="https://buy.stripe.com/6oUcN7fBqcfI9cU9oXgMw03"
+           style="width:100%; margin-top:20px; text-align:center">Buy a Practice licence</a>
+        <p class="small" style="margin-top:10px; text-align:center">Then $396 a year for newer versions, if you want them.</p>
+      </div>
+    </div>
+
+    <div class="panel panel-paper" style="margin-top:28px; max-width:520px; margin-left:auto; margin-right:auto">
+      <p style="margin:0">Try it first. Thirty days on live work, without a card.<span class="sup">6</span></p>
+      <a class="btn btn-quiet" href="/download/CaseWarden-0.22.0.zip"
+         style="width:100%; margin-top:16px; text-align:center">Download for Mac</a>
+      <p class="small" style="margin-top:10px; text-align:center">macOS&nbsp;14 or later. Signed and notarized by Apple.</p>
     </div>
 
     <p class="body" style="margin-top:34px; max-width:640px; margin-left:auto; margin-right:auto">
-      There is no seat count, and no tier above this one. Today each investigator works their own
-      cases across their own devices; several people working one case together is in design, not
-      built, and paying more would not change that.
+      There is no seat count on the practice licence and no tier above it. Today each investigator
+      works their own cases across their own devices; several people working one case together is in
+      design, not built, and paying more would not change that.
     </p>
 
     <div class="duo" style="margin-top:48px; text-align:left">
@@ -558,11 +564,11 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
            hundred cases or four. Add your whole practice. The price does not move.</p>
       </div>
       <div class="panel panel-paper">
-        <h3>If you ever stop paying.</h3>
-        <p>Every version released during your twelve months keeps working, permanently. The app does
-           not stop; it simply declines versions released after your licence ran out. Your case files
-           were always on your own devices, and an export package is a plain folder of files with a
-           manifest &mdash; not a format only we can read.</p>
+        <h3>What renewing does, and does not.</h3>
+        <p>Every version released during your twelve months keeps working, permanently, whether or
+           not you renew. Renewing buys another twelve months of newer versions. It is not a
+           subscription and there is nothing to cancel: stop, and you keep what you paid for, with
+           your case files untouched.</p>
       </div>
     </div>
   </div>
@@ -706,7 +712,7 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       <p><sup>5.</sup> Permissible-purpose lists, recording-consent guidance, retention periods and the
         certification form are drafts that have not been reviewed by counsel. They are marked as drafts
         in the app. Nothing in CaseWarden or on this page is legal advice.</p>
-      <p><sup>6.</sup> The trial is the whole app on real work, not a reduced version, and it asks for no card. When it ends, your case files stay where they are and stay readable. One licence covers every Mac in your practice; there is nothing to count and no upgrade to buy.</p>
+      <p><sup>6.</sup> The trial is the whole app on real work, not a reduced version, and it asks for no card. When it ends, your case files stay where they are and stay readable. Solo and Practice are the same software; which one fits is yours to say, and nothing in the app checks.</p>
     </div>
 
     <div class="fcols">
