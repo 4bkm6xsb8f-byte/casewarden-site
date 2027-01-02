@@ -7,7 +7,7 @@ the details to the inbox, so a request survives a bad key or an audience that ha
 It then replies to the person who asked. That send is deliberately last and deliberately outside the
 success test: a signup that reached the inbox is recorded whether or not the courtesy reply went out,
 and tying the two together would mean a hiccup on the reply told the visitor their request had failed
-and invited them to send it twice. The reply claims nothing, says the app is not on the App Store,
+and invited them to send it twice. The reply claims nothing, says the iPhone and iPad app is not on the App Store,
 and offers removal by reply rather than an unsubscribe link for list machinery that does not exist.
 
 `NOTIFY_BCC` is optional. Set it and every send carries a blind copy, so one mailbox holds both
@@ -44,6 +44,24 @@ stops GitHub from issuing the certificate for the Pages site. Cloudflare only ru
 traffic it proxies, so a route on `casewardenapp.com/api/*` would never fire. The Worker therefore lives
 on its own `workers.dev` address and the form posts across origins, which is why the Worker allows
 exactly one origin rather than `*`.
+
+## Two Workers
+
+This directory holds two, deployed separately so that they share neither a failure domain nor a
+secret list. `early-access.js` takes the form on the site. `license-issuer.js` receives Stripe's
+completed-checkout webhook, signs an Ed25519 licence and emails it — its canonical payload has to
+match `LicenseFile.canonicalPayload` in CaseWardenCore byte for byte, which is why
+`license-issuer.test.mjs` signs a licence here and hands it to the real Swift verifier. A bad deploy
+of one must not be able to stop the other, and the form Worker takes public input, so the signing
+key does not belong anywhere near it.
+
+    wrangler deploy                              # early-access
+    wrangler deploy -c wrangler-license.toml     # licence issuer
+
+The licence issuer needs its own secrets, set in the dashboard and never on a command line:
+`STRIPE_WEBHOOK_SECRET`, `LICENSE_SIGNING_KEY` (base64 PKCS#8, from
+`swift run licensetool export-worker-key` — Cloudflare will not import a raw Ed25519 key),
+`RESEND_API_KEY`, `NOTIFY_FROM` and optionally `NOTIFY_BCC`.
 
 ## Deploying
 

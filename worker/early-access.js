@@ -184,7 +184,7 @@ export default {
       heading: "You're on the list.",
       lede: "Thanks for putting your name down. Here is what we have, and what happens next.",
       paragraphs: [
-        "CaseWarden is case and evidence management for solo private investigators. It is still in development and is not on the App Store yet.",
+        "CaseWarden is case and evidence management for solo private investigators. The Mac app is ready to download and run on live work; the iPhone and iPad companion is not on the App Store yet.",
         "You will hear from us when there is a build worth your time, and not before. That is likely to be one email, possibly two.",
       ],
       sections: [

@@ -83,8 +83,11 @@ await t("the person who asked gets a reply, and it claims nothing", async()=>{
   // before looking for one, or the assertion is about line breaks rather than about wording.
   const flat = reply.body.text.replace(/\s+/g, " ");
   if(!flat.includes("not on the App Store yet")) throw new Error("must say it is unreleased");
-  // Nothing has shipped, so the reply must not imply otherwise or promise list machinery.
-  for(const claim of ["download","buy","purchase","unsubscribe"]){
+  // "download" was forbidden here while nothing had shipped. The Mac app is now signed, notarized
+  // and downloadable from the site, so saying so is the accurate thing rather than the overclaim —
+  // the rule has been narrowed, not dropped. Buying is still forbidden: checkout is not armed, and
+  // a reply that implied otherwise would be selling something nobody can complete.
+  for(const claim of ["buy","purchase","unsubscribe"]){
     if(reply.body.text.toLowerCase().includes(claim)) throw new Error(`reply claims "${claim}"`);
   }
 });

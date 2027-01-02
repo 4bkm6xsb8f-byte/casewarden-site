@@ -354,7 +354,7 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
         <p>Every file is hashed and encrypted the moment it is taken in, and what you collected is
            left as it was. The package you deliver carries the hashes, and a separate single-page verifier lets
            the receiving attorney check each file in their own browser &mdash; it is
-           <a href="/verify">open to anyone</a>, with nothing to install.<span class="sup">3</span></p>
+           <a href="/verify/">open to anyone</a>, with nothing to install.<span class="sup">3</span></p>
       </div>
     </div>
   </div>
@@ -529,23 +529,33 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
         <h3>Solo</h3>
         <div class="fig" style="margin:10px 0 10px">$490</div>
         <p>One investigator working alone. Unlimited cases, every feature, nothing to add on.</p>
-        <a class="btn" href="https://buy.stripe.com/fZubJ388Y0x00GoeJhgMw02"
-           style="width:100%; margin-top:20px; text-align:center">Buy a Solo licence</a>
+        <!-- Checkout for the Solo licence is built, priced and linked in Stripe, and is held
+             here until a real purchase has been watched to produce a licence in an inbox. Arming it
+             is this one href. The link is not written in this comment: it ships to every visitor,
+             and a live payment link in public source is a way to be paid before the delivery chain
+             is known to work. -->
+        <a class="btn" href="#join"
+           style="width:100%; margin-top:20px; text-align:center">Request early access</a>
         <p class="small" style="margin-top:10px; text-align:center">Then $196 a year for newer versions, if you want them.</p>
       </div>
       <div class="panel panel-paper">
         <h3>Practice</h3>
         <div class="fig" style="margin:10px 0 10px">$990</div>
         <p>Every investigator and every Mac in one practice. Nothing counted, no seats to buy.</p>
-        <a class="btn" href="https://buy.stripe.com/6oUcN7fBqcfI9cU9oXgMw03"
-           style="width:100%; margin-top:20px; text-align:center">Buy a Practice licence</a>
+        <!-- Checkout for the Practice licence is built, priced and linked in Stripe, and is held
+             here until a real purchase has been watched to produce a licence in an inbox. Arming it
+             is this one href. The link is not written in this comment: it ships to every visitor,
+             and a live payment link in public source is a way to be paid before the delivery chain
+             is known to work. -->
+        <a class="btn" href="#join"
+           style="width:100%; margin-top:20px; text-align:center">Request early access</a>
         <p class="small" style="margin-top:10px; text-align:center">Then $396 a year for newer versions, if you want them.</p>
       </div>
     </div>
 
     <div class="panel panel-paper" style="margin-top:28px; max-width:520px; margin-left:auto; margin-right:auto">
       <p style="margin:0">Try it first. Thirty days on live work, without a card.<span class="sup">6</span></p>
-      <a class="btn btn-quiet" href="/download/CaseWarden-0.22.0.zip"
+      <a class="btn btn-quiet" href="/download/CaseWarden-0.23.0.zip"
          style="width:100%; margin-top:16px; text-align:center">Download for Mac</a>
       <p class="small" style="margin-top:10px; text-align:center">macOS&nbsp;14 or later. Signed and notarized by Apple.</p>
     </div>
@@ -602,7 +612,7 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
           a manifest. The verifier is a single web page that hashes a file in the recipient's own
           browser and says in words whether it matches. Nothing is uploaded, and they need neither
           CaseWarden nor an account. It is open now, with nothing to install:
-          <a href="/verify">casewardenapp.com/verify</a>.</div>
+          <a href="/verify/">casewardenapp.com/verify</a>.</div>
       </details>
       <details>
         <summary>Is the legal wording reviewed?</summary>
@@ -621,9 +631,9 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       <details>
         <summary>One person builds this. What happens to my files if you stop?</summary>
         <div class="a">The honest answer, because an evidence system is a bad place for a vague one.
-          Your installed copy keeps working: nothing phones home, there is no licence check that can
-          strand your files, and after twelve months of subscription the licence is yours to keep on
-          the version you paid through. Your data does not depend on this software existing — an
+          Your installed copy keeps working: nothing phones home, the licence is checked on your
+          own Mac with no server to ask, and every version released while you were paid up goes on
+          running for good — that is what buying it once means. Your data does not depend on this software existing — an
           export package is a plain folder of files with a manifest, and the verifier is one static
           page that runs in any browser with no account and no network. What is <em>not</em> yet
           decided is whether the source would be released or escrowed if development stopped. That
@@ -712,7 +722,7 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       <p><sup>5.</sup> Permissible-purpose lists, recording-consent guidance, retention periods and the
         certification form are drafts that have not been reviewed by counsel. They are marked as drafts
         in the app. Nothing in CaseWarden or on this page is legal advice.</p>
-      <p><sup>6.</sup> The trial is the whole app on real work, not a reduced version, and it asks for no card. When it ends, your case files stay where they are and stay readable. Solo and Practice are the same software; which one fits is yours to say, and nothing in the app checks.</p>
+      <p><sup>6.</sup> The trial is the whole app on real work, not a reduced version, and it asks for no card. When it ends, your case files stay where they are and stay readable. Solo and Practice are the same software; which one fits is yours to say, and nothing in the app checks. The iPhone and iPad companion is free and needs no licence.</p>
     </div>
 
     <div class="fcols">
@@ -725,7 +735,7 @@ footer{background:var(--mist); padding:40px 0 56px; font-size:var(--t-caption); 
       </div>
       <div>
         <h3>For attorneys</h3>
-        <a href="/verify">Verify a file you were sent</a>
+        <a href="/verify/">Verify a file you were sent</a>
         <a href="#evidence">What a hash proves</a>
         <a href="mailto:hello@casewardenapp.com">Ask a question</a>
       </div>
